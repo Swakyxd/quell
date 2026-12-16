@@ -1,4 +1,6 @@
 const mongoose = require('mongoose');
+// Load the referenced model so populate('escalationPolicy') works in any process (API, worker, scripts).
+require('./EscalationPolicy');
 
 const serviceSchema = new mongoose.Schema(
   {

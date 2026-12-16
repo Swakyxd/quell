@@ -13,6 +13,10 @@ app.use(express.json({ limit: '100kb' }));
 
 app.get('/api/health', (_req, res) => res.json({ data: { status: 'ok' } }));
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/services', require('./routes/services'));
+app.use('/api/api-keys', require('./routes/apiKeys'));
+app.use('/api/escalation-policies', require('./routes/policies'));
+app.use('/api/oncall', require('./routes/oncall'));
 
 app.use(notFound);
 app.use(errorHandler);
