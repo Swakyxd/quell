@@ -5,6 +5,7 @@ const clock = require('../../src/utils/clock');
 const Incident = require('../../src/models/Incident');
 const IncidentEvent = require('../../src/models/IncidentEvent');
 const Service = require('../../src/models/Service');
+const Shift = require('../../src/models/Shift');
 const EscalationPolicy = require('../../src/models/EscalationPolicy');
 const { ingest } = require('../../src/services/alertService');
 const incidentService = require('../../src/services/incidentService');
@@ -203,5 +204,39 @@ describe('runDue', () => {
       1,
     );
     assert.equal(await runDue(at(60)), 0, 'a later tick finds nothing: null is not <= a date');
+  });
+});
+
+// Bug #9 in docs/bug-log.md, reproduced before fixing (Code0 activity 4).
+// Seen on Atlas: checkout-web had Bob on call, and the incident "escalated" to Bob again.
+describe('escalation hands off to someone new', () => {
+  it('never escalates to the person who is already assigned', async () => {
+    clock.now = () => new Date(NOW);
+    const alice = (await makeUser('responder', 'Alice')).user;
+    const bob = (await makeUser('responder', 'Bob')).user;
+    const carol = (await makeUser('responder', 'Carol')).user;
+    const policy = await EscalationPolicy.create({
+      name: 'p',
+      steps: [
+        { user: alice.id, waitMinutes: 5 },
+        { user: bob.id, waitMinutes: 10 },
+        { user: carol.id, waitMinutes: 15 },
+      ],
+    });
+    const service = await Service.create({ name: 'checkout-web', escalationPolicy: policy.id });
+    // Bob is on call, so the incident is assigned to Bob (not to step 0's Alice).
+    await Shift.create({ service: service.id, user: bob.id, startsAt: at(-60), endsAt: at(600) });
+    const { incident } = await ingest({
+      serviceId: service.id,
+      title: 'p95 latency',
+      severity: 'high',
+    });
+    assert.equal(String(incident.assignee), bob.id, 'fixture: Bob is the on-call assignee');
+
+    await runDue(at(5)); // Bob didn't acknowledge in time
+
+    const after = await Incident.findById(incident._id);
+    assert.notEqual(String(after.assignee), bob.id, 'escalation must page someone other than Bob');
+    assert.equal(String(after.assignee), carol.id, 'Bob is skipped, so Carol is next');
   });
 });

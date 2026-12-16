@@ -8,26 +8,41 @@ const clock = require('../utils/clock');
  * Pure: where does escalation go after `step`?
  * escalationStep counts across repeats, so with 3 steps and repeatCount 1 the steps run
  * 0,1,2,3,4,5 and the user for step n is steps[n % 3]. Total runs = steps × (repeatCount + 1).
+ *
+ * `assignee` is who currently holds the incident, and steps naming them are skipped. The step
+ * counter indexes the policy but the assignee does not: ingest takes the first assignee from the
+ * on-call shift, so an incident can sit at step 0 (Alice) while Bob is the one paged, and step+1
+ * then lands back on Bob. Escalating to the person who already failed to acknowledge pages nobody
+ * new, so the step is only a starting point — the first step held by someone else wins.
  * @returns {{ exhausted: true } | { exhausted: false, step: number, user: object, nextEscalationAt: Date }}
  */
-function nextEscalation(policy, step, now) {
+function nextEscalation(policy, step, now, assignee = null) {
   const steps = policy?.steps ?? [];
   const total = steps.length * ((policy?.repeatCount ?? 0) + 1);
-  const next = step + 1;
-  if (next >= total) return { exhausted: true };
-  const { user, waitMinutes } = steps[next % steps.length];
-  return {
-    exhausted: false,
-    step: next,
-    user,
-    nextEscalationAt: new Date(now.getTime() + waitMinutes * 60_000),
-  };
+  for (let next = step + 1; next < total; next++) {
+    const { user, waitMinutes } = steps[next % steps.length];
+    // String() not .equals(): assignee may be null, and `user` is an ObjectId here but a plain
+    // value when nextEscalation is called directly.
+    if (assignee && String(user) === String(assignee)) continue;
+    return {
+      exhausted: false,
+      step: next,
+      user,
+      nextEscalationAt: new Date(now.getTime() + waitMinutes * 60_000),
+    };
+  }
+  return { exhausted: true };
 }
 
 /** Escalate one due incident. Returns false if another worker (or an acknowledge) got there first. */
 async function escalateOne(incident, now) {
   const service = await Service.findById(incident.service).populate('escalationPolicy');
-  const next = nextEscalation(service?.escalationPolicy, incident.escalationStep, now);
+  const next = nextEscalation(
+    service?.escalationPolicy,
+    incident.escalationStep,
+    now,
+    incident.assignee,
+  );
 
   const changes = next.exhausted
     ? { nextEscalationAt: null }

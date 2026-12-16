@@ -18,6 +18,10 @@ export default [
     },
   },
   {
+    files: ['src/tests/**'],
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
+  },
+  {
     // The e2e script runs in Node but passes callbacks that run inside the page.
     files: ['e2e/**/*.mjs'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
