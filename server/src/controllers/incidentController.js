@@ -1,4 +1,5 @@
 const incidents = require('../services/incidentService');
+const postmortems = require('../services/postmortemService');
 
 module.exports = {
   list: async (req, res) => {
@@ -13,4 +14,7 @@ module.exports = {
     res
       .status(201)
       .json({ data: await incidents.addNote(req.params.id, req.user, req.body.message) }),
+  getPostmortem: async (req, res) => res.json({ data: await postmortems.get(req.params.id) }),
+  updatePostmortem: async (req, res) =>
+    res.json({ data: await postmortems.update(req.params.id, req.body) }),
 };

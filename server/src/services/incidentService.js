@@ -4,6 +4,7 @@ const Alert = require('../models/Alert');
 const AppError = require('../utils/AppError');
 const clock = require('../utils/clock');
 const { ALLOWED_FROM, canTransition } = require('../utils/transitions');
+const postmortemService = require('./postmortemService');
 
 const POPULATE = [
   { path: 'service', select: 'name' },
@@ -98,7 +99,10 @@ async function acknowledge(id, user) {
   return updated;
 }
 
-/** Resolve: any signed-in user. Closes the incident, so the next matching alert opens a new one. */
+/**
+ * Resolve: any signed-in user. Closes the incident, so the next matching alert opens a new one,
+ * and generates the post-mortem draft from the timeline.
+ */
 async function resolve(id, user) {
   const now = clock.now();
   const updated = await transition(id, 'resolve', {
@@ -109,6 +113,7 @@ async function resolve(id, user) {
     nextEscalationAt: null,
   });
   await IncidentEvent.create({ incident: id, type: 'resolved', actor: user._id, at: now });
+  updated.postmortem = await postmortemService.generate(id);
   return updated;
 }
 

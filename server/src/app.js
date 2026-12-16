@@ -19,6 +19,7 @@ app.use('/api/escalation-policies', require('./routes/policies'));
 app.use('/api/oncall', require('./routes/oncall'));
 app.use('/api/alerts', require('./routes/alerts'));
 app.use('/api/incidents', require('./routes/incidents'));
+app.use('/api/metrics', require('./routes/metrics'));
 
 app.use(notFound);
 app.use(errorHandler);

@@ -10,5 +10,7 @@ router.get('/:id', ctrl.get);
 router.post('/:id/acknowledge', ctrl.acknowledge);
 router.post('/:id/resolve', ctrl.resolve);
 router.post('/:id/notes', validate(schemas.note), ctrl.addNote);
+router.get('/:id/postmortem', ctrl.getPostmortem);
+router.put('/:id/postmortem', validate(schemas.postmortem), ctrl.updatePostmortem);
 
 module.exports = router;

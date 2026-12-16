@@ -55,6 +55,8 @@ Done when: simulator's 50 alerts become 3 incidents; dedup, race, transition tes
 - Metrics aggregation (MTTA, MTTR, noise reduction), post-mortem draft on resolve
 
 Done when: backend feature-complete, all server tests green.
+✅ Built: escalation (setInterval instead of node-cron), metrics, post-mortem; 66 tests green; worker verified on Atlas.
+🐞 Saved for Code0 Activity 4: escalation can "escalate" to the person already assigned (seen on checkout-web: Bob on call → escalated to Bob).
 
 ## Phase 5: Frontend (Wed night → Thu morning, ~4 h)
 - Vite + React + Tailwind + React Router + TanStack Query + Axios

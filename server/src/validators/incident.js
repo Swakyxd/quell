@@ -13,4 +13,9 @@ const listQuery = z.object({
 
 const note = z.object({ message: z.string().trim().min(1, 'Note cannot be empty').max(2000) });
 
-module.exports = { listQuery, note };
+const text = z.string().trim().max(5000);
+const postmortem = z
+  .object({ rootCause: text.optional(), impact: text.optional(), actionItems: text.optional() })
+  .refine((v) => Object.keys(v).length > 0, 'Nothing to update');
+
+module.exports = { listQuery, note, postmortem };
