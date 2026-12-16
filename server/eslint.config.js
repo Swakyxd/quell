@@ -6,7 +6,7 @@ module.exports = [
   js.configs.recommended,
   prettier,
   {
-    languageOptions: { sourceType: 'commonjs', globals: { ...globals.node, ...globals.jest } },
+    languageOptions: { sourceType: 'commonjs', globals: globals.node },
     rules: { 'no-unused-vars': ['error', { argsIgnorePattern: '^_' }] },
   },
 ];
