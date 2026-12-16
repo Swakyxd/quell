@@ -1,0 +1,219 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { useAcknowledge, useAddNote, useIncident, useResolve } from '../api/hooks';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import { SeverityBadge, StatusBadge } from '../components/Badges';
+import { ErrorState, Loading } from '../components/States';
+import { Button, Card, inputClass } from '../components/ui';
+import { formatDateTime, timeAgo } from '../utils/format';
+
+const EVENT_LABEL = {
+  triggered: 'Incident triggered',
+  assigned: 'Assigned',
+  escalated: 'Escalated',
+  escalation_exhausted: 'Escalation exhausted',
+  acknowledged: 'Acknowledged',
+  resolved: 'Resolved',
+  note: 'Note',
+};
+const EVENT_DOT = {
+  triggered: 'bg-red-500',
+  escalated: 'bg-orange-500',
+  escalation_exhausted: 'bg-red-700',
+  acknowledged: 'bg-amber-500',
+  resolved: 'bg-emerald-500',
+  note: 'bg-indigo-500',
+};
+
+/** Live "escalates in 3:42" countdown, ticking every second. */
+function Countdown({ to }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const ms = new Date(to) - now;
+  if (ms <= 0) return <span className="font-medium text-orange-600">Escalating now…</span>;
+  const s = Math.floor(ms / 1000);
+  return (
+    <span className="font-medium tabular-nums text-orange-600">
+      Escalates in {Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')}
+    </span>
+  );
+}
+
+export default function IncidentDetail() {
+  const { id } = useParams();
+  const { user, isAdmin } = useAuth();
+  const toast = useToast();
+  const { data, isLoading, error, refetch } = useIncident(id);
+  const ack = useAcknowledge();
+  const resolve = useResolve();
+  const addNote = useAddNote();
+  const [note, setNote] = useState('');
+
+  if (isLoading) return <Loading />;
+  if (error) return <ErrorState error={error} onRetry={refetch} />;
+  const { incident, timeline, alerts } = data;
+
+  const canAck =
+    incident.status === 'triggered' &&
+    (!incident.assignee || incident.assignee._id === user._id || isAdmin);
+  const canResolve = incident.status !== 'resolved';
+  const busy = ack.isPending || resolve.isPending;
+
+  const run = (mutation, message) =>
+    mutation.mutate(id, {
+      onSuccess: () => toast(message),
+      onError: (err) => toast(err.message, 'error'),
+    });
+
+  const submitNote = (e) => {
+    e.preventDefault();
+    if (!note.trim()) return;
+    addNote.mutate(
+      { id, message: note },
+      { onSuccess: () => setNote(''), onError: (err) => toast(err.message, 'error') },
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      <Link to="/incidents" className="text-sm text-slate-500 hover:text-slate-800">
+        ← All incidents
+      </Link>
+
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <SeverityBadge severity={incident.severity} />
+            <StatusBadge status={incident.status} />
+          </div>
+          <h1 className="mt-2 text-2xl font-bold">{incident.title}</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            {incident.service?.name} · opened {timeAgo(incident.createdAt)} · {incident.alertCount}{' '}
+            alert
+            {incident.alertCount === 1 ? '' : 's'} grouped
+          </p>
+        </div>
+        <div className="flex gap-2">
+          {incident.status === 'triggered' && (
+            <Button
+              variant="secondary"
+              disabled={!canAck || busy}
+              title={canAck ? '' : 'Only the assignee or an admin can acknowledge'}
+              onClick={() => run(ack, 'Incident acknowledged')}
+            >
+              {ack.isPending ? 'Acknowledging…' : 'Acknowledge'}
+            </Button>
+          )}
+          {canResolve && (
+            <Button
+              variant="success"
+              disabled={busy}
+              onClick={() => run(resolve, 'Incident resolved, post-mortem drafted')}
+            >
+              {resolve.isPending ? 'Resolving…' : 'Resolve'}
+            </Button>
+          )}
+          {incident.status === 'resolved' && (
+            <Link to={`/incidents/${id}/postmortem`}>
+              <Button>Post-mortem</Button>
+            </Link>
+          )}
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card>
+          <p className="text-xs uppercase tracking-wide text-slate-500">Assignee</p>
+          <p className="mt-1 font-medium">
+            {incident.assignee?.name ?? <span className="text-amber-600">Unassigned</span>}
+          </p>
+        </Card>
+        <Card>
+          <p className="text-xs uppercase tracking-wide text-slate-500">Escalation</p>
+          <p className="mt-1 text-sm">
+            {incident.nextEscalationAt ? (
+              <Countdown to={incident.nextEscalationAt} />
+            ) : (
+              <span className="text-slate-500">Not scheduled</span>
+            )}
+          </p>
+        </Card>
+        <Card>
+          <p className="text-xs uppercase tracking-wide text-slate-500">
+            {incident.resolvedAt
+              ? 'Resolved'
+              : incident.acknowledgedAt
+                ? 'Acknowledged'
+                : 'Last alert'}
+          </p>
+          <p className="mt-1 text-sm font-medium">
+            {formatDateTime(incident.resolvedAt ?? incident.acknowledgedAt ?? incident.lastAlertAt)}
+          </p>
+        </Card>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-5">
+        <Card title="Timeline" className="lg:col-span-3">
+          <ol className="space-y-4">
+            {timeline.map((e) => (
+              <li key={e._id} className="flex gap-3">
+                <span
+                  className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${EVENT_DOT[e.type] ?? 'bg-slate-400'}`}
+                />
+                <div className="text-sm">
+                  <p>
+                    <span className="font-medium">{EVENT_LABEL[e.type]}</span>
+                    <span className="text-slate-500">
+                      {' '}
+                      · {e.actor?.name ?? 'system'} · {formatDateTime(e.at)}
+                    </span>
+                  </p>
+                  {e.message && (
+                    <p className="mt-0.5 whitespace-pre-wrap text-slate-600">{e.message}</p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+          <form onSubmit={submitNote} className="mt-6 flex gap-2">
+            <input
+              className={inputClass}
+              placeholder="Add a note, e.g. 'Restarted the payment worker'"
+              value={note}
+              maxLength={2000}
+              onChange={(e) => setNote(e.target.value)}
+            />
+            <Button type="submit" disabled={!note.trim() || addNote.isPending}>
+              Add
+            </Button>
+          </form>
+        </Card>
+
+        <Card title={`Grouped alerts (${incident.alertCount})`} className="lg:col-span-2">
+          <ul className="max-h-[28rem] divide-y divide-slate-100 overflow-y-auto text-sm">
+            {alerts.map((a) => (
+              <li key={a._id} className="py-2">
+                <p className="flex justify-between">
+                  <span className="font-medium">{a.source ?? 'unknown source'}</span>
+                  <span className="text-xs text-slate-400">{formatDateTime(a.receivedAt)}</span>
+                </p>
+                {a.payload && (
+                  <code className="mt-1 block truncate text-xs text-slate-500">
+                    {JSON.stringify(a.payload)}
+                  </code>
+                )}
+              </li>
+            ))}
+          </ul>
+          {incident.alertCount > alerts.length && (
+            <p className="mt-2 text-xs text-slate-400">Showing the latest {alerts.length}.</p>
+          )}
+        </Card>
+      </div>
+    </div>
+  );
+}

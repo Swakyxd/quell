@@ -65,6 +65,7 @@ Done when: backend feature-complete, all server tests green.
 - Loading / empty / error states, toasts, ErrorBoundary
 
 Done when: full workflow works in the browser locally.
+✅ Built: fetch wrapper instead of Axios; no separate On-call page (dashboard shows on-call per service). Lint + production build clean. Full workflow verified in real Chrome by `client/e2e/workflow.mjs`: 20/20 steps; it found bugs 5–8 in `docs/bug-log.md`.
 
 ## Phase 6: Bug bash + reviews (Thu, ~2 h)
 - Manual workflow checklist, every bug → regression test + row in bug log
