@@ -78,4 +78,4 @@ async function runDue(now = clock.now()) {
   return escalated;
 }
 
-module.exports = { nextEscalation, runDue };
+module.exports = { nextEscalation, escalateOne, runDue };

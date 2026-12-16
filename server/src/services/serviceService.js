@@ -29,7 +29,10 @@ async function create(data) {
 
 async function update(id, data) {
   await assertPolicyExists(data.escalationPolicy);
-  const service = await Service.findByIdAndUpdate(id, data, { new: true, runValidators: true });
+  const service = await Service.findByIdAndUpdate(id, data, {
+    returnDocument: 'after',
+    runValidators: true,
+  });
   if (!service) throw new AppError(404, 'NOT_FOUND', 'Service not found');
   return service;
 }
@@ -64,7 +67,7 @@ async function revokeApiKey(id) {
   const apiKey = await ApiKey.findOneAndUpdate(
     { _id: id, revokedAt: null },
     { revokedAt: new Date() },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!apiKey) throw new AppError(404, 'NOT_FOUND', 'API key not found or already revoked');
 }

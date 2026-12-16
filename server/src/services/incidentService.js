@@ -58,7 +58,7 @@ async function transition(id, action, changes) {
   const updated = await Incident.findOneAndUpdate(
     { _id: id, status: { $in: ALLOWED_FROM[action] } },
     changes,
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (updated) return updated;
   const current = await findOr404(id);

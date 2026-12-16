@@ -22,7 +22,7 @@ async function replace(id, data) {
   const policy = await EscalationPolicy.findByIdAndUpdate(
     id,
     { repeatCount: 0, ...data },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   );
   if (!policy) throw new AppError(404, 'NOT_FOUND', 'Escalation policy not found');
   return policy;

@@ -13,7 +13,11 @@ afterEach(clearDb);
 after(stopDb);
 
 const id = () => new mongoose.Types.ObjectId();
-const errorsOf = (doc) => Object.keys(doc.validateSync()?.errors ?? {});
+const errorsOf = (doc) =>
+  doc.validate().then(
+    () => [],
+    (err) => Object.keys(err.errors),
+  );
 
 describe('Service', () => {
   it('defaults reopenWindowMinutes to 10 and enforces a unique name', async () => {
@@ -40,17 +44,17 @@ describe('ApiKey', () => {
 });
 
 describe('EscalationPolicy', () => {
-  it('rejects a policy with no steps, whether steps is empty or omitted', () => {
-    assert.deepEqual(errorsOf(new EscalationPolicy({ name: 'p', steps: [] })), ['steps']);
-    assert.deepEqual(errorsOf(new EscalationPolicy({ name: 'p' })), ['steps']);
+  it('rejects a policy with no steps, whether steps is empty or omitted', async () => {
+    assert.deepEqual(await errorsOf(new EscalationPolicy({ name: 'p', steps: [] })), ['steps']);
+    assert.deepEqual(await errorsOf(new EscalationPolicy({ name: 'p' })), ['steps']);
   });
 
-  it('enforces waitMinutes 1-1440 and a user on every step', () => {
+  it('enforces waitMinutes 1-1440 and a user on every step', async () => {
     const p = new EscalationPolicy({
       name: 'p',
       steps: [{ waitMinutes: 0 }, { user: id(), waitMinutes: 2000 }],
     });
-    assert.deepEqual(errorsOf(p).sort(), [
+    assert.deepEqual((await errorsOf(p)).sort(), [
       'steps.0.user',
       'steps.0.waitMinutes',
       'steps.1.waitMinutes',
@@ -61,12 +65,16 @@ describe('EscalationPolicy', () => {
 describe('Shift', () => {
   const base = { service: id(), user: id(), startsAt: new Date('2026-12-17T09:00Z') };
 
-  it('rejects endsAt equal to or before startsAt', () => {
-    assert.deepEqual(errorsOf(new Shift({ ...base, endsAt: base.startsAt })), ['endsAt']);
-    assert.deepEqual(errorsOf(new Shift({ ...base, endsAt: new Date('2026-12-17T08:00Z') })), [
-      'endsAt',
-    ]);
-    assert.deepEqual(errorsOf(new Shift({ ...base, endsAt: new Date('2026-12-17T17:00Z') })), []);
+  it('rejects endsAt equal to or before startsAt', async () => {
+    assert.deepEqual(await errorsOf(new Shift({ ...base, endsAt: base.startsAt })), ['endsAt']);
+    assert.deepEqual(
+      await errorsOf(new Shift({ ...base, endsAt: new Date('2026-12-17T08:00Z') })),
+      ['endsAt'],
+    );
+    assert.deepEqual(
+      await errorsOf(new Shift({ ...base, endsAt: new Date('2026-12-17T17:00Z') })),
+      [],
+    );
   });
 
   it('has the { service, startsAt } index the on-call lookup needs', async () => {
