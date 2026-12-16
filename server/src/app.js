@@ -17,6 +17,7 @@ app.use('/api/services', require('./routes/services'));
 app.use('/api/api-keys', require('./routes/apiKeys'));
 app.use('/api/escalation-policies', require('./routes/policies'));
 app.use('/api/oncall', require('./routes/oncall'));
+app.use('/api/alerts', require('./routes/alerts'));
 
 app.use(notFound);
 app.use(errorHandler);
