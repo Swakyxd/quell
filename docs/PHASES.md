@@ -37,7 +37,7 @@ Done when: auth tests pass. Commit: `feat(auth): ...`
 ## Phase 2: Services, API keys, policies, shifts, on-call (Wed, ~2 h)
 - **[YOU + Code0] Activity 1:** ask Code0 (Planned mode) to generate the `Service`, `ApiKey`, `EscalationPolicy`, `Shift` Mongoose models from the data-model table in the plan. Claude reviews against the plan (indexes, enums, validation).
 - Claude: routes/controllers/services, API key create (shown once) + revoke, `oncallService.currentFor`, `scripts/seed.js`, tests incl. overlapping-shift rejection.
-- ✅ Done: 33 tests green; Atlas seeded (demo logins `*@quell.dev` / `Password123!`, keys in `server/scripts/.demo-keys.json`, git-ignored).
+- ✅ Done: 33 tests green; Atlas seeded (demo logins `*@quell.dev` / password from `SEED_PASSWORD`, keys in `server/scripts/.demo-keys.json`, git-ignored).
 
 ## Phase 3: Alert ingest, dedup, incidents (Wed afternoon, ~3 h) ← the most important phase
 - `apiKeyAuth`, `fingerprint`, `canTransition`

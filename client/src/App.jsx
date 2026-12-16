@@ -12,8 +12,8 @@ import NotFound from './pages/NotFound';
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<AuthForm mode="login" />} />
-      <Route path="/register" element={<AuthForm mode="register" />} />
+      <Route path="/login" element={<AuthForm key="login" mode="login" />} />
+      <Route path="/register" element={<AuthForm key="register" mode="register" />} />
       <Route
         element={
           <ProtectedRoute>

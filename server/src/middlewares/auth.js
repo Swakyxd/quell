@@ -10,7 +10,7 @@ async function auth(req, _res, next) {
 
   let payload;
   try {
-    payload = jwt.verify(token, env.JWT_SECRET);
+    payload = jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] });
   } catch {
     throw new AppError(401, 'UNAUTHENTICATED', 'Session expired or invalid, please log in again');
   }

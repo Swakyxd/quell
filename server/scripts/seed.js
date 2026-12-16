@@ -12,7 +12,13 @@ const EscalationPolicy = require('../src/models/EscalationPolicy');
 const Shift = require('../src/models/Shift');
 const serviceService = require('../src/services/serviceService');
 
-const DEMO_PASSWORD = 'Password123!';
+// Never hardcode the demo password: this script seeds whatever database MONGODB_URI points at,
+// which may be the live demo (Code0 security review, finding 1).
+const DEMO_PASSWORD = process.env.SEED_PASSWORD;
+if (!DEMO_PASSWORD || DEMO_PASSWORD.length < 8) {
+  console.error('Set SEED_PASSWORD (8+ characters) in server/.env before seeding.');
+  process.exit(1);
+}
 const KEYS_FILE = path.join(__dirname, '.demo-keys.json');
 const HOUR = 60 * 60 * 1000;
 

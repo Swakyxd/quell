@@ -107,11 +107,6 @@ export default function AuthForm({ mode }) {
             </Link>
           </p>
         </form>
-        {!isRegister && (
-          <p className="mt-4 text-center text-xs text-slate-400">
-            Demo: admin@quell.dev / Password123!
-          </p>
-        )}
       </div>
     </div>
   );

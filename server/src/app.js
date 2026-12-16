@@ -6,6 +6,7 @@ const { notFound, errorHandler } = require('./middlewares/errorHandler');
 
 // The app is built here without listen(), so tests can import it directly.
 const app = express();
+app.set('trust proxy', env.TRUST_PROXY);
 
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URL }));

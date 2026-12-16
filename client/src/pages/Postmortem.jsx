@@ -107,7 +107,7 @@ export default function Postmortem() {
       ) : error ? (
         <ErrorState error={error} onRetry={refetch} />
       ) : (
-        <Editor id={id} postmortem={data} />
+        <Editor key={id} id={id} postmortem={data} />
       )}
     </div>
   );

@@ -82,6 +82,18 @@ describe('POST /api/auth/login', () => {
   });
 });
 
+describe('login rate limit (Code0 security review, finding 3)', () => {
+  it('blocks the 11th failed attempt for an email, but not other emails', async () => {
+    const attempt = (email) =>
+      request(app).post('/api/auth/login').send({ email, password: 'wrong-password' });
+    for (let i = 0; i < 10; i++) assert.equal((await attempt('victim@x.com')).status, 401);
+    const blocked = await attempt('victim@x.com');
+    assert.equal(blocked.status, 429);
+    assert.equal(blocked.body.error.code, 'RATE_LIMITED');
+    assert.equal((await attempt('someone-else@x.com')).status, 401);
+  });
+});
+
 describe('GET /api/auth/me', () => {
   it('returns the current user with a valid token', async () => {
     const { body } = await register();

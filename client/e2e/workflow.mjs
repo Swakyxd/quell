@@ -1,13 +1,16 @@
 // End-to-end check of the whole workflow in a real Chrome (playwright-core drives the Chrome you
 // already have installed; no browser download). Prerequisites: `npm run seed` in server/, then the
 // API (`npm run dev` in server/) and the client (`npm run dev` in client/) running.
-// Usage: npm run e2e        Writes screenshots to client/e2e/shots/. NOTE: changes data (acks, resolves,
+// Usage: E2E_PASSWORD=<SEED_PASSWORD> npm run e2e        Writes screenshots to client/e2e/shots/. NOTE: changes data (acks, resolves,
 // creates a key and a user), so re-seed afterwards for a clean demo.
 import { chromium } from 'playwright-core';
 import { execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 
 const BASE = process.env.E2E_URL || 'http://localhost:5173';
+// The seeded admin's password (= SEED_PASSWORD). Usage: E2E_PASSWORD=... npm run e2e
+const ADMIN_PASSWORD = process.env.E2E_PASSWORD;
+if (!ADMIN_PASSWORD) throw new Error('Set E2E_PASSWORD to the seeded admin password');
 const SHOTS = new URL('./shots/', import.meta.url).pathname;
 mkdirSync(SHOTS, { recursive: true });
 const results = [];
@@ -57,7 +60,7 @@ await step('1b login: wrong password shows API error', async () => {
   await expectText('Email or password is incorrect');
 });
 await step('1c login: admin signs in, lands on dashboard', async () => {
-  await page.getByLabel('Password').fill('Password123!');
+  await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL(`${BASE}/`);
   await expectText('MTTA');
@@ -172,7 +175,7 @@ await step('8a logout then register a new responder', async () => {
   await page.getByLabel('Password').fill('short');
   await page.getByRole('button', { name: 'Create account' }).click();
   await expectText('At least 8 characters');
-  await page.getByLabel('Password').fill('Password123!');
+  await page.getByLabel('Password').fill('responder-pass-123');
   await page.getByRole('button', { name: 'Create account' }).click();
   await page.waitForURL(`${BASE}/`);
 });

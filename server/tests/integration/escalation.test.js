@@ -1,6 +1,7 @@
 // Acceptance tests for the escalation worker's service (verifies Code0 activity 4).
 const { describe, it, before, after, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
+const mongoose = require('mongoose');
 const clock = require('../../src/utils/clock');
 const Incident = require('../../src/models/Incident');
 const IncidentEvent = require('../../src/models/IncidentEvent');
@@ -67,6 +68,47 @@ describe('nextEscalation (pure)', () => {
     assert.deepEqual(nextEscalation(undefined, 0, NOW), { exhausted: true });
     assert.deepEqual(nextEscalation(null, 0, NOW), { exhausted: true });
     assert.deepEqual(nextEscalation({ steps: [] }, 0, NOW), { exhausted: true });
+  });
+});
+
+// Edge cases for Code0's bug #9 fix (skipping the current assignee), checked by hand.
+describe('nextEscalation skips the current assignee', () => {
+  const steps = [
+    { user: 'alice', waitMinutes: 5 },
+    { user: 'bob', waitMinutes: 10 },
+    { user: 'carol', waitMinutes: 15 },
+  ];
+
+  it("jumps over the assignee and uses the landing step's own wait", () => {
+    assert.deepEqual(nextEscalation({ steps }, 0, NOW, 'bob'), {
+      exhausted: false,
+      step: 2,
+      user: 'carol',
+      nextEscalationAt: at(15),
+    });
+  });
+
+  it('without an assignee nothing is skipped', () => {
+    assert.equal(nextEscalation({ steps }, 0, NOW, null).user, 'bob');
+  });
+
+  it('is exhausted when every remaining step is the assignee', () => {
+    const onlyBob = { steps: [{ user: 'bob', waitMinutes: 5 }], repeatCount: 3 };
+    assert.deepEqual(nextEscalation(onlyBob, 0, NOW, 'bob'), { exhausted: true });
+    assert.deepEqual(nextEscalation({ steps }, 1, NOW, 'carol'), { exhausted: true });
+  });
+
+  it('a person listed twice is only skipped while they hold the incident', () => {
+    const policy = { steps: [steps[0], steps[1], steps[0], steps[2]] }; // alice, bob, alice, carol
+    assert.equal(nextEscalation(policy, 0, NOW, 'alice').user, 'bob');
+    assert.equal(nextEscalation(policy, 1, NOW, 'bob').user, 'alice');
+    assert.equal(nextEscalation(policy, 1, NOW, 'alice').step, 3, 'alice at step 2 skipped');
+  });
+
+  it('compares ObjectIds by value, not by reference', () => {
+    const id = new mongoose.Types.ObjectId();
+    const policy = { steps: [steps[0], { user: id, waitMinutes: 10 }, steps[2]] };
+    assert.equal(nextEscalation(policy, 0, NOW, new mongoose.Types.ObjectId(id)).user, 'carol');
   });
 });
 

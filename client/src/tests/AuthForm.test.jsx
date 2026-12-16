@@ -35,9 +35,12 @@ describe('Login form', () => {
     login.mockResolvedValue();
     renderLogin();
     await userEvent.type(screen.getByLabelText('Email'), 'admin@quell.dev');
-    await userEvent.type(screen.getByLabelText('Password'), 'Password123!');
+    await userEvent.type(screen.getByLabelText('Password'), 'correct-horse-battery');
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(login).toHaveBeenCalledWith({ email: 'admin@quell.dev', password: 'Password123!' });
+    expect(login).toHaveBeenCalledWith({
+      email: 'admin@quell.dev',
+      password: 'correct-horse-battery',
+    });
   });
 
   it("shows the API's message when login fails", async () => {
