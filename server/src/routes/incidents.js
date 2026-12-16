@@ -1,0 +1,14 @@
+const router = require('express').Router();
+const ctrl = require('../controllers/incidentController');
+const validate = require('../middlewares/validate');
+const { auth } = require('../middlewares/auth');
+const schemas = require('../validators/incident');
+
+router.use(auth);
+router.get('/', validate(schemas.listQuery, 'query'), ctrl.list);
+router.get('/:id', ctrl.get);
+router.post('/:id/acknowledge', ctrl.acknowledge);
+router.post('/:id/resolve', ctrl.resolve);
+router.post('/:id/notes', validate(schemas.note), ctrl.addNote);
+
+module.exports = router;

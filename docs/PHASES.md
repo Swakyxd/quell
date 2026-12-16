@@ -23,19 +23,21 @@ Deadline: Thu 17 Dec, 9:00 pm (submit 8:30 pm). We start Wed 16 Dec morning, so 
 | Claude | `git init`, folder skeleton, `server/` package, ESLint + Prettier, `.gitignore`, `.env.example` |
 | You | Copy `.env.example` to `server/.env`, paste the Atlas URI; first commit + push |
 
-Done when: `npm run lint` passes and the repo is on GitHub.
+Done when: `npm run lint` passes and the repo is on GitHub. ✅ Done
 
 ## Phase 1: Backend foundation + auth (Wed, ~2 h)
 - `app.js`, `config/env.js` (fail fast on missing vars), `config/db.js`
 - `AppError`, `asyncHandler`, `validate` (Zod), `errorHandler`, `notFound`
 - User model, register / login / me, `auth` + `requireRole` middlewares
-- Jest + Supertest + mongodb-memory-server; auth tests (201, 400, 401, 409)
+- node:test + Supertest + mongodb-memory-server; auth tests (201, 400, 401, 409)
+- ✅ Done. Changed from plan: Jest → built-in `node:test` (Jest's sandbox broke the MongoDB driver handshake on Node 26); no `asyncHandler` (Express 5 forwards async errors itself)
 
 Done when: auth tests pass. Commit: `feat(auth): ...`
 
 ## Phase 2: Services, API keys, policies, shifts, on-call (Wed, ~2 h)
 - **[YOU + Code0] Activity 1:** ask Code0 (Planned mode) to generate the `Service`, `ApiKey`, `EscalationPolicy`, `Shift` Mongoose models from the data-model table in the plan. Claude reviews against the plan (indexes, enums, validation).
 - Claude: routes/controllers/services, API key create (shown once) + revoke, `oncallService.currentFor`, `scripts/seed.js`, tests incl. overlapping-shift rejection.
+- ✅ Done: 33 tests green; Atlas seeded (demo logins `*@quell.dev` / `Password123!`, keys in `server/scripts/.demo-keys.json`, git-ignored).
 
 ## Phase 3: Alert ingest, dedup, incidents (Wed afternoon, ~3 h) ← the most important phase
 - `apiKeyAuth`, `fingerprint`, `canTransition`
@@ -45,6 +47,7 @@ Done when: auth tests pass. Commit: `feat(auth): ...`
 - `scripts/simulate-alerts.js`
 
 Done when: simulator's 50 alerts become 3 incidents; dedup, race, transition tests pass.
+✅ Done: 60 tests green; on Atlas, 50 parallel alerts → 3 incidents (25/15/10), each assigned to the on-call user. Reopen-on-flapping cut (resolved incidents never reopen; next alert opens a new incident).
 
 ## Phase 4: Escalation worker, metrics, post-mortem (Wed evening, ~2.5 h)
 - `clock` util, `escalationService.runDue` (claim by `escalationStep` in filter), `worker.js`, `RUN_WORKER` flag

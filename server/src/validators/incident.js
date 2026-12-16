@@ -1,0 +1,16 @@
+const { z } = require('zod');
+const { objectId } = require('./shared');
+const { SEVERITIES, STATUSES } = require('../models/Incident');
+
+const listQuery = z.object({
+  status: z.enum([...STATUSES, 'open']).optional(), // 'open' = triggered or acknowledged
+  service: objectId.optional(),
+  severity: z.enum(SEVERITIES).optional(),
+  assignee: z.literal('me').optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+});
+
+const note = z.object({ message: z.string().trim().min(1, 'Note cannot be empty').max(2000) });
+
+module.exports = { listQuery, note };
