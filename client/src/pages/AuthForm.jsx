@@ -23,7 +23,7 @@ function BrandPanel() {
   return (
     <section className="flex flex-col justify-between gap-8 bg-slate-900 px-6 py-8 text-white sm:px-12 lg:w-[46%] lg:py-12">
       <Logo className="text-xl text-white" />
-      <div className="max-w-md">
+      <div className="max-w-md lg:my-auto">
         <h1 className="text-3xl font-bold leading-tight sm:text-5xl">
           Fewer alerts.
           <br />
@@ -47,9 +47,6 @@ function BrandPanel() {
           </div>
         </div>
       </div>
-      <p className="hidden text-sm text-slate-400 lg:block">
-        Built with MongoDB, Express, React and Node.js.
-      </p>
     </section>
   );
 }
