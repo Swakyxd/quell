@@ -237,12 +237,12 @@ await step('8c responder cannot acknowledge an incident assigned to someone else
 await step('9 simulator burst appears on the incidents page via polling', async () => {
   await page.goto(`${BASE}/incidents`);
   await page.locator('tbody tr').first().waitFor();
-  const before = await page.getByText(/· \d+ incidents/).textContent();
+  const before = await page.getByText(/, \d+ incidents/).textContent();
   simulate();
   await page.waitForFunction(
     (b) =>
       [...document.querySelectorAll('span')].some(
-        (s) => /· \d+ incidents/.test(s.textContent) && s.textContent !== b,
+        (s) => /, \d+ incidents/.test(s.textContent) && s.textContent !== b,
       ),
     before,
     { timeout: 15000 },

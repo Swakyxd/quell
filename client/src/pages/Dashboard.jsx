@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { useDailyMetrics, useIncidents, useMetrics, useOncall, useServices } from '../api/hooks';
+import { useDailyMetrics, useIncidents, useMetrics } from '../api/hooks';
 import { AckTimePerDay, IncidentsPerDay } from '../components/Charts';
 import { Card } from '../components/ui';
 import { SEVERITY_EDGE, SeverityBadge } from '../components/Badges';
@@ -47,29 +47,8 @@ const Figure = ({ label, value, hint }) => (
   </div>
 );
 
-function OncallRow({ service }) {
-  const { data, isLoading, error } = useOncall(service._id);
-  return (
-    <li className="flex items-center justify-between gap-3 py-2.5 text-sm">
-      <span className="font-medium">{service.name}</span>
-      {isLoading ? (
-        <span className="text-slate-400">…</span>
-      ) : error && !data ? (
-        <span className="text-slate-400">Couldn't load</span>
-      ) : data?.user ? (
-        <span>
-          {data.user.name} <span className="text-xs text-slate-400">({data.source})</span>
-        </span>
-      ) : (
-        <span className="font-medium text-amber-600">⚠ Nobody on call</span>
-      )}
-    </li>
-  );
-}
-
 export default function Dashboard() {
   const metrics = useMetrics();
-  const services = useServices();
   const open = useIncidents({ status: 'open', limit: 5 });
   const daily = useDailyMetrics();
 
@@ -121,10 +100,9 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div>
         <Card
           title="Open incidents"
-          className="lg:col-span-2"
           action={
             <Link to="/incidents?status=open" className="text-sm font-semibold underline">
               View all
@@ -164,22 +142,6 @@ export default function Dashboard() {
                     </span>
                   </Link>
                 </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-
-        <Card title="On call now">
-          {services.isLoading ? (
-            <Loading />
-          ) : services.error && !services.data ? (
-            <ErrorState error={services.error} />
-          ) : services.data.length === 0 ? (
-            <Empty title="No services yet" />
-          ) : (
-            <ul className="divide-y divide-slate-200">
-              {services.data.map((s) => (
-                <OncallRow key={s._id} service={s} />
               ))}
             </ul>
           )}

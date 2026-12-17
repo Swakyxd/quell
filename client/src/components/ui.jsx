@@ -29,10 +29,10 @@ export const inputClass =
   'block w-full rounded-md border-0 px-3 py-2 text-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-indigo-600 outline-none';
 
 export const Card = ({ title, action, children, className = '' }) => (
-  <section className={`min-w-0 rounded-sm bg-white p-5 ring-1 ring-slate-300 ${className}`}>
+  <section className={`min-w-0 border-t-2 border-slate-900 pt-3 ${className}`}>
     {(title || action) && (
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-semibold text-slate-900">{title}</h2>
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-lg font-bold text-slate-900">{title}</h2>
         {action}
       </div>
     )}

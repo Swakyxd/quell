@@ -84,7 +84,7 @@ function ApiKeys({ service }) {
   };
 
   return (
-    <Card title={`API keys · ${service.name}`}>
+    <Card title={`API keys for ${service.name}`}>
       {newKey && <NewKeyModal apiKey={newKey} onClose={() => setNewKey(null)} />}
       <form onSubmit={onCreate} className="mb-4 flex gap-2">
         <input

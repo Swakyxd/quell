@@ -71,8 +71,8 @@ function Editor({ id, postmortem }) {
             <li key={i} className="flex gap-3">
               <span className="w-40 shrink-0 text-slate-500">{formatDateTime(e.at)}</span>
               <span>
-                <span className="font-medium">{e.type.replace('_', ' ')}</span> · {e.actor}
-                {e.message && <span className="text-slate-600"> · {e.message}</span>}
+                <span className="font-medium">{e.type.replace('_', ' ')}</span> by {e.actor}
+                {e.message && <span className="block text-slate-600">{e.message}</span>}
               </span>
             </li>
           ))}

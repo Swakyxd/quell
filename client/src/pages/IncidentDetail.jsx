@@ -57,9 +57,9 @@ function EscalationLadder({ incident }) {
   const holderOnLadder = steps.some((st) => same(st.user));
 
   return (
-    <section className="rounded-sm bg-white p-5 ring-1 ring-slate-300">
+    <section className="border-t-2 border-slate-900 pt-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-semibold">Escalation</h2>
+        <h2 className="text-lg font-bold">Escalation</h2>
         <p className="text-sm">
           {incident.nextEscalationAt ? (
             <Countdown to={incident.nextEscalationAt} />
@@ -226,9 +226,8 @@ export default function IncidentDetail() {
           </div>
           <h1 className="mt-2 text-2xl font-bold">{incident.title}</h1>
           <p className="mt-1 text-sm text-slate-500">
-            {incident.service?.name} · opened {timeAgo(incident.createdAt)} · {incident.alertCount}{' '}
-            alert
-            {incident.alertCount === 1 ? '' : 's'} grouped
+            On {incident.service?.name}, opened {timeAgo(incident.createdAt)} with{' '}
+            {incident.alertCount} alert{incident.alertCount === 1 ? '' : 's'} grouped
           </p>
         </div>
         <div className="flex gap-2">
@@ -272,7 +271,7 @@ export default function IncidentDetail() {
         <div className="min-w-0 lg:col-span-3">
           <EscalationLadder incident={incident} />
           {canHandOff && (
-            <div className="-mt-px rounded-sm bg-white px-5 pb-5 ring-1 ring-slate-300">
+            <div className="pt-2">
               <Reassign incident={incident} toast={toast} />
             </div>
           )}
@@ -304,7 +303,7 @@ export default function IncidentDetail() {
                     <span className="font-medium">{EVENT_LABEL[e.type]}</span>
                     <span className="text-slate-500">
                       {' '}
-                      · {e.actor?.name ?? 'system'} · {formatDateTime(e.at)}
+                      by {e.actor?.name ?? 'system'}, {formatDateTime(e.at)}
                     </span>
                   </p>
                   {e.message && (

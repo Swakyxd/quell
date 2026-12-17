@@ -110,7 +110,7 @@ export default function Incidents() {
         <>
           {/* While a new filter loads, the previous results stay visible but dimmed, so they are never mistaken for the filtered list. */}
           <div
-            className={`overflow-x-auto rounded-sm bg-white ring-1 ring-slate-300 transition-opacity ${isPlaceholderData ? 'opacity-40' : ''}`}
+            className={`overflow-x-auto border-t-2 border-slate-900 bg-white transition-opacity ${isPlaceholderData ? 'opacity-40' : ''}`}
           >
             <table className="min-w-full divide-y divide-slate-200 text-sm">
               <thead className="bg-slate-50 text-left text-xs font-semibold text-slate-500">
@@ -151,7 +151,7 @@ export default function Incidents() {
           </div>
           <div className="flex items-center justify-between text-sm text-slate-600">
             <span>
-              Page {data.meta.page} of {data.meta.pages} · {data.meta.total} incidents
+              Page {data.meta.page} of {data.meta.pages}, {data.meta.total} incidents
             </span>
             <div className="flex gap-2">
               <Button
