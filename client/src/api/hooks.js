@@ -25,6 +25,22 @@ export const useIncident = (id) =>
     refetchInterval: POLL_MS,
   });
 
+export const useDailyMetrics = () =>
+  useQuery({
+    queryKey: ['metrics', 'daily'],
+    queryFn: () => {
+      // the last 7 calendar days, today included, in the viewer's own time zone
+      const from = new Date();
+      from.setHours(0, 0, 0, 0);
+      from.setDate(from.getDate() - 6);
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      return api(
+        `/metrics/daily?${new URLSearchParams({ from: from.toISOString(), to: new Date().toISOString(), tz })}`,
+      ).then((r) => r.data);
+    },
+    refetchInterval: 60_000,
+  });
+
 export const useMetrics = () =>
   useQuery({
     queryKey: ['metrics'],

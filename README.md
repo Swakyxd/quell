@@ -26,7 +26,7 @@ Quell sits between the monitoring tools and the team:
 | **Incidents** | A list with filters (status, severity, service, "assigned to me") kept in the URL, plus pagination. The detail page shows the timeline, grouped alerts, notes and a live escalation countdown. It refreshes every 10 s, so new alerts appear without reloading. |
 | **Acknowledge and resolve** | A strict state machine: triggered → acknowledged → resolved. Invalid moves return `409`. Only the assignee or an admin can acknowledge. If two people click Resolve at the same moment, exactly one succeeds. |
 | **On-call and escalation** | Shifts per service, which can't overlap. Escalation policies are ordered steps with wait times and an optional repeat. A background worker escalates overdue incidents, never re-pages the person who already has the incident, and can't double-escalate when two workers run at once. |
-| **Dashboard** | Leads with the week in one line, e.g. "50 alerts became 3 incidents", drawn as one tick per alert funnelling into one block per incident. Below that: MTTA, MTTR, open incidents and % of alerts collapsed; a triage list of open incidents, each showing who holds it and a live escalation countdown; and who is on call now. |
+| **Dashboard** | Leads with the week in one line, e.g. "50 alerts became 3 incidents", drawn as one tick per alert funnelling into one block per incident. Below that: MTTA, MTTR, open incidents and % of alerts collapsed; two charts for the last 7 days (incidents per day by severity, and mean time to acknowledge per day, in the viewer's own time zone, drawn without a chart library); a triage list of open incidents, each showing who holds it and a live escalation countdown; and who is on call now. |
 | **Post-mortems** | Drafted automatically on resolve (summary, impact window, timeline). Root cause, impact and action items can be edited. |
 | **Services and API keys** (admin) | Create services and generate API keys. A key is shown **once**, and only its SHA-256 hash is stored. Keys can be revoked. |
 | **Accounts** | Register and log in with JWT. There are two roles: `admin` (configuration) and `responder`. Registering always creates a responder. |
@@ -94,6 +94,7 @@ client/src/
 | `POST /api/incidents/:id/acknowledge`, `/resolve`, `/notes` | JWT | Work an incident |
 | `GET`, `PUT /api/incidents/:id/postmortem` | JWT | Post-mortem |
 | `GET /api/metrics/summary?from=&to=` | JWT | MTTA, MTTR, counts, noise reduction |
+| `GET /api/metrics/daily?from=&to=&tz=` | JWT | Per-day incidents by severity, alerts and MTTA, for the charts |
 | `GET /api/oncall/current?service=` | JWT | Who is on call |
 | `/api/services`, `/api/services/:id/api-keys`, `/api/services/:id/shifts`, `/api/escalation-policies`, `DELETE /api/api-keys/:id` | JWT (writes: admin) | Configuration |
 
@@ -148,7 +149,7 @@ Leave an incident unacknowledged for 5 minutes and it escalates to the next pers
 
 | Suite | Command | What it covers |
 | --- | --- | --- |
-| API (85 tests) | `cd server && npm test` | Auth, validation and error shapes, dedup (including 20 parallel alerts → 1 incident), state machine and concurrent resolves, escalation (timing, repeats, exhaustion, double-worker and stale-worker races, never re-paging the assignee), metrics against hand-calculated values, post-mortems, API key hashing and revocation, rate limits, model validators. Runs on an in-memory MongoDB replica set with a frozen clock. |
+| API (87 tests) | `cd server && npm test` | Auth, validation and error shapes, dedup (including 20 parallel alerts → 1 incident), state machine and concurrent resolves, escalation (timing, repeats, exhaustion, double-worker and stale-worker races, never re-paging the assignee), metrics against hand-calculated values, post-mortems, API key hashing and revocation, rate limits, model validators. Runs on an in-memory MongoDB replica set with a frozen clock. |
 | UI (15 tests) | `cd client && npm test` | Login form validation and API errors, Acknowledge permissions, post-mortem editor reset between incidents, keeping data visible when a background refresh fails, the request layer (auth header, 401 → logout, network errors never log out). |
 | End-to-end (20 steps) | `cd client && E2E_PASSWORD=<SEED_PASSWORD> npm run e2e` | The whole workflow in a real Chrome against running servers: login, filters, notes, acknowledge, resolve, post-mortem, create, use and revoke an API key, responder permissions, live polling, 404, phone width. Needs both servers running. It changes data, so re-seed afterwards. |
 | Lint | `npm run lint` in each folder | ESLint and Prettier |

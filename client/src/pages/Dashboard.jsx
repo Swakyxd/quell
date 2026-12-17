@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { useIncidents, useMetrics, useOncall, useServices } from '../api/hooks';
+import { useDailyMetrics, useIncidents, useMetrics, useOncall, useServices } from '../api/hooks';
+import { AckTimePerDay, IncidentsPerDay } from '../components/Charts';
 import { Card } from '../components/ui';
 import { SEVERITY_EDGE, SeverityBadge } from '../components/Badges';
 import Countdown from '../components/Countdown';
@@ -70,6 +71,7 @@ export default function Dashboard() {
   const metrics = useMetrics();
   const services = useServices();
   const open = useIncidents({ status: 'open', limit: 5 });
+  const daily = useDailyMetrics();
 
   if (metrics.isLoading) return <Loading />;
   if (metrics.error && !metrics.data)
@@ -107,6 +109,17 @@ export default function Dashboard() {
           />
         </dl>
       </section>
+
+      {daily.data && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card title="Incidents per day">
+            <IncidentsPerDay days={daily.data} />
+          </Card>
+          <Card title="Time to acknowledge per day">
+            <AckTimePerDay days={daily.data} />
+          </Card>
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card
