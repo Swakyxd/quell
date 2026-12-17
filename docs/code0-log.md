@@ -87,10 +87,28 @@ One entry per activity, written the same day.
    | Login error message survives switching to Register | Applied | `key` on each `AuthForm` route |
    | Two suspected bugs (revoke cache refresh, on-call hook guard) | Code0 itself ruled them out | I checked both call sites; agree |
 
+   **PR Reviewer** (13 findings, verdict "merge after #1, #2, #3"):
+
+   | # | Finding | Decision | Reason / change |
+   | --- | --- | --- | --- |
+   | 1 | A failed background poll replaces the whole page with an error card | Applied | `error && !data` on Incidents, Incident detail, Dashboard, Services; the list shows "Couldn't refresh, showing last data". New test keeps the incident visible after a failed refresh; it fails if the fix is reverted |
+   | 2 | A failed on-call lookup shows "⚠ Nobody on call" | Applied | Own error arm: "Couldn't load" |
+   | 3 | Post-mortem editor carries text between incidents | Already fixed | Same as the follow-up pass above (bug #11) |
+   | 4 | Single-person policy no longer repeats | Kept, documented | Decision above; added a "Deliberate:" comment in `escalationService.js` as the reviewer asked |
+   | 5 | Copy-key button fails silently (key shown only once) | Applied | Clipboard failure now says "copy it by hand"; key text is `select-all` |
+   | 6 | Login error survives Login ↔ Register | Already fixed | `key` per route |
+   | 7 | JSDoc says `steps × (repeatCount+1)` pages | Applied | Now described as an upper bound; assignee's steps are skipped |
+   | 8 | Wrong reason in a code comment (`.equals(null)` doesn't throw) | Applied | Comment corrected |
+   | 9 | `useIncidents` returns the envelope, unlike other hooks; `clean` used before defined | Applied | Comment explains why; `clean` moved to the top |
+   | 10 | E2E script reports expected 4xx as problems and always exits 0 | Applied | Only 5xx, page errors and unexpected console errors count; any problem sets exit code 1 |
+   | 11 | No `ponytail:` shortcut markers in the client | Rejected | The deliberate shortcuts (10 s polling, 50-alert cap, localStorage JWT) are listed once in the README's Known limitations instead of scattered comments |
+   | 12 | CI cache path may not match where the MongoDB binary downloads | Applied | `MONGOMS_DOWNLOAD_DIR` set in the job, cache path matches it, so it's right either way |
+   | 13 | `api/client.js` (every request, the 401 → logout handshake) is untested | Applied | New `client.test.jsx`: JWT header, error shape, 401 with token fires logout, 401 without token doesn't, network error never logs out (bug #5), 204 |
+
    ⚠️ Code0's reviewer opened `server/.env` (Atlas password, JWT secret) during the review. Nothing was committed, but I'm rotating the Atlas password and using a new JWT secret in production (Phase 7: update this line when done).
 5. **How I verified it:**
    - New test *"blocks the 11th failed attempt for an email, but not other emails"* (10 × 401, then 429; another email still 401).
-   - All 85 server tests and 7 client tests pass; `npm run seed` without `SEED_PASSWORD` exits with an error.
+   - All 85 server tests and 15 client tests pass (after both reviews); lint and build clean; `npm run seed` without `SEED_PASSWORD` exits with an error.
    - `grep -r Password123` finds no admin credential in code or docs.
 6. **Final outcome and commit:**
 7. **Screenshots:**

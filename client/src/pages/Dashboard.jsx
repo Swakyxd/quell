@@ -14,12 +14,14 @@ const Stat = ({ label, value, hint }) => (
 );
 
 function OncallRow({ service }) {
-  const { data, isLoading } = useOncall(service._id);
+  const { data, isLoading, error } = useOncall(service._id);
   return (
     <li className="flex items-center justify-between py-2 text-sm">
       <span className="font-medium">{service.name}</span>
       {isLoading ? (
         <span className="text-slate-400">…</span>
+      ) : error && !data ? (
+        <span className="text-slate-400">Couldn't load</span>
       ) : data?.user ? (
         <span>
           {data.user.name} <span className="text-xs text-slate-400">({data.source})</span>
@@ -37,7 +39,8 @@ export default function Dashboard() {
   const open = useIncidents({ status: 'open', limit: 5 });
 
   if (metrics.isLoading) return <Loading />;
-  if (metrics.error) return <ErrorState error={metrics.error} onRetry={metrics.refetch} />;
+  if (metrics.error && !metrics.data)
+    return <ErrorState error={metrics.error} onRetry={metrics.refetch} />;
   const m = metrics.data;
 
   return (
@@ -74,7 +77,7 @@ export default function Dashboard() {
         >
           {open.isLoading ? (
             <Loading />
-          ) : open.error ? (
+          ) : open.error && !open.data ? (
             <ErrorState error={open.error} />
           ) : open.data.data.length === 0 ? (
             <Empty title="All quiet">No open incidents right now.</Empty>
@@ -102,7 +105,7 @@ export default function Dashboard() {
         <Card title="On call now">
           {services.isLoading ? (
             <Loading />
-          ) : services.error ? (
+          ) : services.error && !services.data ? (
             <ErrorState error={services.error} />
           ) : services.data.length === 0 ? (
             <Empty title="No services yet" />

@@ -13,11 +13,14 @@ import { formatDateTime, timeAgo } from '../utils/format';
 
 /** The full key exists only in this response, so make the user copy it now. */
 function NewKeyModal({ apiKey, onClose }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    await navigator.clipboard.writeText(apiKey);
-    setCopied(true);
-  };
+  const [copied, setCopied] = useState(null); // null | 'ok' | 'failed'
+  // The clipboard API fails on insecure origins or when permission is denied. The key is only
+  // shown once, so say so instead of silently doing nothing.
+  const copy = () =>
+    navigator.clipboard.writeText(apiKey).then(
+      () => setCopied('ok'),
+      () => setCopied('failed'),
+    );
   return (
     <div
       className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/60 px-4"
@@ -30,10 +33,17 @@ function NewKeyModal({ apiKey, onClose }) {
           It is shown <strong>only once</strong>. Quell stores just a SHA-256 hash, so it can't show
           it again.
         </p>
-        <code className="mt-4 block break-all rounded-md bg-slate-100 p-3 text-sm">{apiKey}</code>
+        <code className="mt-4 block select-all break-all rounded-md bg-slate-100 p-3 text-sm">
+          {apiKey}
+        </code>
+        {copied === 'failed' && (
+          <p className="mt-2 text-sm text-red-600">
+            Couldn't copy automatically. Select the key above and copy it by hand.
+          </p>
+        )}
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="secondary" onClick={copy}>
-            {copied ? 'Copied ✓' : 'Copy'}
+            {copied === 'ok' ? 'Copied ✓' : 'Copy'}
           </Button>
           <Button onClick={onClose}>I've saved it</Button>
         </div>
@@ -176,7 +186,7 @@ export default function Services() {
   const [selectedId, setSelectedId] = useState(null);
 
   if (isLoading) return <Loading />;
-  if (error) return <ErrorState error={error} onRetry={refetch} />;
+  if (error && !data) return <ErrorState error={error} onRetry={refetch} />;
   const selected = data.find((s) => s._id === selectedId) ?? data[0];
 
   return (

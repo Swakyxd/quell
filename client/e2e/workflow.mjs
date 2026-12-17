@@ -20,13 +20,20 @@ const problems = [];
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
 const page = await ctx.newPage();
-page.on('console', (m) => m.type() === 'error' && problems.push(`console: ${m.text()}`));
+// Only unexpected failures count. The script provokes 4xx responses on purpose (wrong password,
+// short password, revoked key), and the browser logs each as "Failed to load resource".
+page.on(
+  'console',
+  (m) =>
+    m.type() === 'error' &&
+    !m.text().startsWith('Failed to load resource') &&
+    problems.push(`console: ${m.text()}`),
+);
 page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
 page.on(
   'response',
   (r) =>
-    r.status() >= 400 &&
-    r.url().includes('/api/') &&
+    r.status() >= 500 &&
     problems.push(`HTTP ${r.status()} ${r.request().method()} ${r.url().replace(BASE, '')}`),
 );
 page.on('dialog', (d) => d.accept());
@@ -233,7 +240,7 @@ await browser.close();
 console.log(results.join('\n'));
 const failed = results.filter((r) => r.startsWith('FAIL')).length;
 console.log(`\n${results.length - failed}/${results.length} passed`);
-process.exitCode = failed ? 1 : 0;
+process.exitCode = failed || problems.length ? 1 : 0;
 console.log(
   problems.length
     ? `\nPROBLEMS:\n${[...new Set(problems)].join('\n')}`

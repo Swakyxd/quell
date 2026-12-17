@@ -54,7 +54,8 @@ export default function IncidentDetail() {
   const [note, setNote] = useState('');
 
   if (isLoading) return <Loading />;
-  if (error) return <ErrorState error={error} onRetry={refetch} />;
+  // A failed background poll keeps the incident on screen; only a failed first load shows an error.
+  if (error && !data) return <ErrorState error={error} onRetry={refetch} />;
   const { incident, timeline, alerts } = data;
 
   const canAck =

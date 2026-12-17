@@ -7,7 +7,8 @@ const clock = require('../utils/clock');
 /**
  * Pure: where does escalation go after `step`?
  * escalationStep counts across repeats, so with 3 steps and repeatCount 1 the steps run
- * 0,1,2,3,4,5 and the user for step n is steps[n % 3]. Total runs = steps × (repeatCount + 1).
+ * 0,1,2,3,4,5 and the user for step n is steps[n % 3]. steps × (repeatCount + 1) is the upper
+ * bound on the counter, not the number of pages: steps held by the assignee are skipped.
  *
  * `assignee` is who currently holds the incident, and steps naming them are skipped. The step
  * counter indexes the policy but the assignee does not: ingest takes the first assignee from the
@@ -21,8 +22,7 @@ function nextEscalation(policy, step, now, assignee = null) {
   const total = steps.length * ((policy?.repeatCount ?? 0) + 1);
   for (let next = step + 1; next < total; next++) {
     const { user, waitMinutes } = steps[next % steps.length];
-    // String() not .equals(): assignee may be null, and `user` is an ObjectId here but a plain
-    // value when nextEscalation is called directly.
+    // String() so plain values (unit tests) and ObjectIds (from the DB) compare by value.
     if (assignee && String(user) === String(assignee)) continue;
     return {
       exhausted: false,
@@ -31,6 +31,10 @@ function nextEscalation(policy, step, now, assignee = null) {
       nextEscalationAt: new Date(now.getTime() + waitMinutes * 60_000),
     };
   }
+  // Deliberate: if every remaining step is the assignee (e.g. a one-person policy with repeats),
+  // escalation stops instead of "re-paging" them. Quell only notifies in-app, so a re-page would
+  // just be another "escalated to <same person>" line (bug #9). Re-notifying the same person
+  // belongs with real SMS/push notifications (Future work).
   return { exhausted: true };
 }
 

@@ -44,7 +44,11 @@ export default function Incidents() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Incidents</h1>
-        {isFetching && !isLoading && <span className="text-xs text-slate-400">Refreshing…</span>}
+        {error && data ? (
+          <span className="text-xs text-amber-600">Couldn't refresh, showing last data</span>
+        ) : (
+          isFetching && !isLoading && <span className="text-xs text-slate-400">Refreshing…</span>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-3">
@@ -78,7 +82,7 @@ export default function Incidents() {
 
       {isLoading ? (
         <Loading />
-      ) : error ? (
+      ) : error && !data ? (
         <ErrorState error={error} onRetry={refetch} />
       ) : data.data.length === 0 ? (
         <Empty title="No incidents match">Try clearing a filter, or run the alert simulator.</Empty>

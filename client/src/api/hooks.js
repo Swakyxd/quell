@@ -5,6 +5,11 @@ import { api } from './client';
 
 const POLL_MS = 10_000;
 
+/** Drop empty filters so they don't become `?status=&severity=` in the URL. */
+const clean = (obj) =>
+  Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== '' && v != null));
+
+// Unlike the other hooks this returns the whole { data, meta } envelope: the list page needs meta for pagination.
 export const useIncidents = (filters) =>
   useQuery({
     queryKey: ['incidents', filters],
@@ -99,6 +104,3 @@ export const useRevokeApiKey = () =>
     ({ keyId }) => api(`/api-keys/${keyId}`, { method: 'DELETE' }),
     ({ serviceId }) => [['apiKeys', serviceId]],
   );
-
-const clean = (obj) =>
-  Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== '' && v != null));

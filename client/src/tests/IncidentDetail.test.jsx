@@ -7,7 +7,7 @@ import IncidentDetail from '../pages/IncidentDetail';
 // Control the API hooks and the signed-in user directly, so the test is only about the page's logic.
 // vi.mock runs before the rest of the file, so shared values must be created with vi.hoisted.
 const { state, ackMutate, noop } = vi.hoisted(() => ({
-  state: { user: null, incident: null, ackPending: false },
+  state: { user: null, incident: null, ackPending: false, error: null },
   ackMutate: vi.fn(),
   noop: () => ({ mutate: () => {}, isPending: false }),
 }));
@@ -18,6 +18,7 @@ vi.mock('../context/AuthContext', () => ({
 vi.mock('../api/hooks', () => ({
   useIncident: () => ({
     isLoading: false,
+    error: state.error,
     data: { incident: state.incident, timeline: [], alerts: [] },
   }),
   useAcknowledge: () => ({ mutate: ackMutate, isPending: state.ackPending }),
@@ -31,6 +32,7 @@ const admin = { _id: 'u-admin', name: 'Admin', role: 'admin' };
 
 beforeEach(() => {
   state.ackPending = false;
+  state.error = null;
   state.incident = {
     _id: 'inc1',
     title: 'Payment gateway timeouts',
@@ -90,5 +92,14 @@ describe('Incident detail: Acknowledge button', () => {
     expect(screen.queryByRole('button', { name: /Acknowl/ })).toBeNull();
     expect(screen.getByText('acknowledged')).toBeTruthy();
     expect(screen.getByText('critical')).toBeTruthy();
+  });
+});
+
+describe('Incident detail: background refresh failure (Code0 PR review #1)', () => {
+  it('keeps showing the incident when a poll fails after data has loaded', () => {
+    state.error = new Error('Cannot reach the server');
+    renderAs(alice);
+    expect(screen.getByText('Payment gateway timeouts')).toBeTruthy();
+    expect(screen.queryByText('Cannot reach the server')).toBeNull();
   });
 });
