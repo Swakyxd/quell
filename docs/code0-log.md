@@ -75,7 +75,7 @@ One entry per activity, written the same day.
    | 6 | Register reveals existing emails (409) | Rejected | Hiding it needs email verification, which the app doesn't have; enumeration is slowed by the rate limit from #3 |
    | 7 | `jwt.verify` doesn't pin the algorithm | Applied | `{ algorithms: ['HS256'] }` |
    | 8 | No server-side token revocation | Deferred | Known limitation; 1-day expiry is acceptable for this scope (Code0 agreed) |
-   | 9 | No CSP on the client | Deferred to deployment | It's a Vercel header and needs the final API URL |
+   | 9 | No CSP on the client | Applied at deployment | CSP in `client/vercel.json` (`script-src 'self'`, `connect-src` limited to the API host); production build loaded in Chrome under the policy with no violations |
    | — | JWT in localStorage | Agreed: keep | No XSS sink (`innerHTML`, `eval`) anywhere and React escapes alert text; cookies would add CSRF |
 
    **Code0's own follow-up pass** (before the PR Reviewer finished):
