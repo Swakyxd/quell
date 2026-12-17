@@ -118,13 +118,13 @@ Edit `server/.env`:
 | `SEED_PASSWORD` | Any password of at least 8 characters for the demo accounts |
 | `RUN_WORKER` | `true` to run the escalation worker inside the API |
 
-Then load the demo data. This **wipes the database** and creates 4 users, 3 services, an escalation policy and 30 days of shifts:
+Then load the demo data. This **wipes the database** and creates 8 people in two on-call teams, 5 services, 2 escalation policies, 5 weeks of shifts, and a week of incident history. The history is replayed through the app's own code (alert ingestion, the escalation worker, acknowledge, resolve, post-mortems) with the clock set to the past, so the timelines, MTTA/MTTR and post-mortems are real rather than hand-written:
 
 ```bash
 cd server && npm run seed
 ```
 
-Demo accounts, all with your `SEED_PASSWORD`: `admin@quell.dev` (admin), and `alice@quell.dev`, `bob@quell.dev`, `carol@quell.dev` (responders).
+Demo accounts, all with your `SEED_PASSWORD`: `admin@quell.dev` (admin); payments team `alice@`, `bob@`, `carol@quell.dev`; platform team `dev@`, `esha@`, `farhan@`, `grace@quell.dev` (responders).
 
 ## Running the application
 

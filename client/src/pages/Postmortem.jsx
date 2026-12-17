@@ -37,7 +37,7 @@ function Editor({ id, postmortem }) {
         <dl className="grid gap-4 text-sm sm:grid-cols-3">
           {[
             ['Service', s.service],
-            ['Severity', s.severity],
+            ['Severity', s.severity && s.severity[0].toUpperCase() + s.severity.slice(1)],
             ['Duration', formatMinutes(s.durationMinutes)],
             ['Started', formatDateTime(s.startedAt)],
             ['Resolved', formatDateTime(s.resolvedAt)],
@@ -47,7 +47,7 @@ function Editor({ id, postmortem }) {
           ].map(([label, value]) => (
             <div key={label}>
               <dt className="text-slate-500">{label}</dt>
-              <dd className="font-medium capitalize">{value}</dd>
+              <dd className="font-medium">{value}</dd>
             </div>
           ))}
         </dl>

@@ -29,7 +29,7 @@ function NoiseStrip({ alerts, incidents }) {
         )}
       </div>
       <span aria-hidden className="h-px w-10 bg-slate-900" />
-      <div className="flex gap-1.5">
+      <div className="flex max-w-full flex-wrap gap-1.5">
         {Array.from({ length: Math.min(incidents, 40) }, (_, i) => (
           <span key={i} className="h-7 w-7 bg-slate-900" />
         ))}
