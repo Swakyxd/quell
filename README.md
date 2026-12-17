@@ -195,6 +195,5 @@ Claude Code was also used during development for planning, explaining the stack,
 
 ## Project documents
 
-- [docs/PHASES.md](docs/PHASES.md): the phased build plan and the decisions made along the way
 - [docs/code0-log.md](docs/code0-log.md): Code0 activities in detail
 - [docs/bug-log.md](docs/bug-log.md): every bug found, its cause and its regression test

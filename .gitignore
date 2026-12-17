@@ -6,3 +6,4 @@ dist/
 .claude/
 .demo-keys.json
 client/e2e/shots/
+docs/PHASES.md
