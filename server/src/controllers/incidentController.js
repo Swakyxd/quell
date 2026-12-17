@@ -14,6 +14,10 @@ module.exports = {
     res
       .status(201)
       .json({ data: await incidents.addNote(req.params.id, req.user, req.body.message) }),
+  escalate: async (req, res) =>
+    res.json({ data: await incidents.escalateNow(req.params.id, req.user) }),
+  reassign: async (req, res) =>
+    res.json({ data: await incidents.reassign(req.params.id, req.user, req.body.userId) }),
   getPostmortem: async (req, res) => res.json({ data: await postmortems.get(req.params.id) }),
   updatePostmortem: async (req, res) =>
     res.json({ data: await postmortems.update(req.params.id, req.body) }),

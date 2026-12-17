@@ -151,3 +151,81 @@ describe('list', () => {
     assert.equal((await get('/api/incidents?limit=1000')).status, 400);
   });
 });
+
+describe('escalate now', () => {
+  let inc;
+  beforeEach(async () => {
+    const policy = await EscalationPolicy.create({
+      name: 'two steps',
+      steps: [
+        { user: assignee.user.id, waitMinutes: 5 },
+        { user: other.user.id, waitMinutes: 10 },
+      ],
+    });
+    const svc = await Service.create({ name: 'checkout-web', escalationPolicy: policy.id });
+    ({ incident: inc } = await ingest({ serviceId: svc.id, title: 'Slow', severity: 'high' }));
+  });
+
+  it('the assignee hands it to the next person straight away, logged with who did it', async () => {
+    const res = await post(`/api/incidents/${inc.id}/escalate`, assignee);
+    assert.equal(res.status, 200);
+    assert.equal(res.body.data.assignee, other.user.id);
+    assert.equal(res.body.data.escalationStep, 1);
+    const { timeline } = (await get(`/api/incidents/${inc.id}`)).body.data;
+    const ev = timeline.find((e) => e.type === 'escalated');
+    assert.equal(ev.actor.name, 'Assignee');
+    assert.match(ev.message, /by hand to Other/);
+  });
+
+  it('409 when nobody is left on the policy, 403 for a bystander, 409 once acknowledged', async () => {
+    assert.equal((await post(`/api/incidents/${inc.id}/escalate`, admin)).status, 200); // admin may
+    // now Other holds it at the last step: nobody left
+    const none = await post(`/api/incidents/${inc.id}/escalate`, other);
+    assert.equal(none.status, 409);
+    assert.equal(none.body.error.code, 'NO_NEXT_STEP');
+    // the original incident: a bystander can't escalate it
+    assert.equal((await post(`/api/incidents/${incident.id}/escalate`, other)).status, 403);
+    await post(`/api/incidents/${incident.id}/acknowledge`, assignee);
+    assert.equal((await post(`/api/incidents/${incident.id}/escalate`, assignee)).status, 409);
+  });
+});
+
+describe('reassign', () => {
+  it('assignee hands it to someone else; timeline says who and to whom', async () => {
+    const res = await post(`/api/incidents/${incident.id}/reassign`, assignee, {
+      userId: other.user.id,
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.data.assignee, other.user.id);
+    const { timeline } = (await get(`/api/incidents/${incident.id}`)).body.data;
+    assert.ok(timeline.some((e) => e.message === 'Reassigned to Other by Assignee'));
+  });
+
+  it('rejects bystanders, unknown users, the same person and resolved incidents', async () => {
+    const to = (who, userId) => post(`/api/incidents/${incident.id}/reassign`, who, { userId });
+    assert.equal((await to(other, other.user.id)).status, 403);
+    assert.equal((await to(admin, '0123456789abcdef01234567')).status, 400);
+    assert.equal((await to(admin, 'nope')).status, 400);
+    assert.equal((await to(admin, assignee.user.id)).status, 409);
+    await post(`/api/incidents/${incident.id}/resolve`, admin);
+    assert.equal((await to(admin, other.user.id)).status, 409);
+  });
+
+  it('GET /api/users lists people without password hashes', async () => {
+    const res = await get('/api/users', other);
+    assert.equal(res.status, 200);
+    assert.ok(res.body.data.some((u) => u.name === 'Assignee'));
+    assert.ok(res.body.data.every((u) => !('passwordHash' in u)));
+  });
+});
+
+describe('search', () => {
+  it('matches titles case-insensitively and treats regex characters literally', async () => {
+    await ingest({ serviceId: service.id, title: 'Disk (sda1) 95% full', severity: 'low' });
+    const titles = async (q) =>
+      (await get(`/api/incidents?q=${encodeURIComponent(q)}`)).body.data.map((i) => i.title);
+    assert.deepEqual(await titles('cpu'), ['CPU high']);
+    assert.deepEqual(await titles('(sda1)'), ['Disk (sda1) 95% full']);
+    assert.deepEqual(await titles('.*'), []);
+  });
+});

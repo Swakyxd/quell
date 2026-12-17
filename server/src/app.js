@@ -21,6 +21,7 @@ app.use('/api/oncall', require('./routes/oncall'));
 app.use('/api/alerts', require('./routes/alerts'));
 app.use('/api/incidents', require('./routes/incidents'));
 app.use('/api/metrics', require('./routes/metrics'));
+app.use('/api/users', require('./routes/users'));
 
 app.use(notFound);
 app.use(errorHandler);

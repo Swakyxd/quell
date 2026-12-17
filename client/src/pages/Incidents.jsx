@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useIncidents, useServices } from '../api/hooks';
 import { SEVERITY_EDGE, SeverityBadge, StatusBadge } from '../components/Badges';
@@ -5,7 +6,7 @@ import { Empty, ErrorState, Loading } from '../components/States';
 import { Button, selectClass } from '../components/ui';
 import { timeAgo } from '../utils/format';
 
-const FILTERS = ['status', 'severity', 'service', 'assignee'];
+const FILTERS = ['status', 'severity', 'service', 'assignee', 'q'];
 
 export default function Incidents() {
   // Filters live in the URL, so a filtered view can be bookmarked or shared.
@@ -18,13 +19,18 @@ export default function Incidents() {
     limit: 20,
   });
   const services = useServices();
+  const [search, setSearch] = useState(filters.q);
+  const searchTimer = useRef();
 
-  const update = (changes) => {
-    const next = new URLSearchParams(params);
-    Object.entries(changes).forEach(([k, v]) => (v ? next.set(k, v) : next.delete(k)));
-    if (!('page' in changes)) next.delete('page');
-    setParams(next);
-  };
+  // Build on the live URL, not this render's copy: the search box updates 300 ms later, and React
+  // Router's functional setParams still hands over the params from the render that set the timer.
+  const update = (changes) =>
+    setParams(() => {
+      const next = new URLSearchParams(window.location.search);
+      Object.entries(changes).forEach(([k, v]) => (v ? next.set(k, v) : next.delete(k)));
+      if (!('page' in changes)) next.delete('page');
+      return next;
+    });
 
   const select = (key, options) => (
     <select
@@ -52,6 +58,20 @@ export default function Incidents() {
       </div>
 
       <div className="flex flex-wrap gap-3">
+        <input
+          type="search"
+          aria-label="Search incidents"
+          placeholder="Search titles"
+          className={`${selectClass} w-full sm:w-56`}
+          value={search}
+          onChange={(e) => {
+            const value = e.target.value;
+            setSearch(value);
+            // wait for a pause in typing before filtering (and updating the URL)
+            clearTimeout(searchTimer.current);
+            searchTimer.current = setTimeout(() => update({ q: value.trim() }), 300);
+          }}
+        />
         {select('status', [
           ['', 'All statuses'],
           ['open', 'Open'],

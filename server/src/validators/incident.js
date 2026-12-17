@@ -7,6 +7,7 @@ const listQuery = z.object({
   service: objectId.optional(),
   severity: z.enum(SEVERITIES).optional(),
   assignee: z.literal('me').optional(),
+  q: z.string().trim().max(100).optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });
@@ -18,4 +19,6 @@ const postmortem = z
   .object({ rootCause: text.optional(), impact: text.optional(), actionItems: text.optional() })
   .refine((v) => Object.keys(v).length > 0, 'Nothing to update');
 
-module.exports = { listQuery, note, postmortem };
+const reassign = z.object({ userId: objectId });
+
+module.exports = { listQuery, note, postmortem, reassign };

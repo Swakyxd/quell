@@ -5,6 +5,8 @@ const AppError = require('../utils/AppError');
 const clock = require('../utils/clock');
 const { ALLOWED_FROM, canTransition } = require('../utils/transitions');
 const postmortemService = require('./postmortemService');
+const escalationService = require('./escalationService');
+const User = require('../models/User');
 
 const POPULATE = [
   { path: 'service', select: 'name' },
@@ -34,13 +36,15 @@ async function findOr404(id) {
 }
 
 /** Paginated list, newest first. `assignee: 'me'` filters to the current user. */
-async function list({ status, service, severity, assignee, page, limit }, user) {
+async function list({ status, service, severity, assignee, q, page, limit }, user) {
   const filter = {};
   if (status === 'open') filter.isOpen = true;
   else if (status) filter.status = status;
   if (service) filter.service = service;
   if (severity) filter.severity = severity;
   if (assignee === 'me') filter.assignee = user._id;
+  // Escape the search text: user input must never become a regular expression (ReDoS).
+  if (q) filter.title = { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
 
   const [items, total] = await Promise.all([
     Incident.find(filter)
@@ -143,4 +147,55 @@ async function addNote(id, user, message) {
   });
 }
 
-module.exports = { list, get, acknowledge, resolve, addNote };
+/** Only the person holding an incident, or an admin, can hand it on. */
+function assertCanHandOff(incident, user, verb) {
+  const holds = incident.assignee && incident.assignee.equals(user._id);
+  if (!holds && user.role !== 'admin')
+    throw new AppError(403, 'FORBIDDEN', `Only the assignee or an admin can ${verb} this incident`);
+}
+
+/** "Escalate now": move a triggered incident to the next person without waiting for the timer. */
+async function escalateNow(id, user) {
+  const incident = await findOr404(id);
+  if (incident.status !== 'triggered')
+    throw new AppError(
+      409,
+      'INVALID_TRANSITION',
+      `Cannot escalate an incident that is ${incident.status}`,
+    );
+  assertCanHandOff(incident, user, 'escalate');
+  const claimed = await escalationService.escalateOne(incident, clock.now(), { by: user });
+  if (!claimed)
+    throw new AppError(409, 'CONFLICT', 'The incident changed meanwhile; reload and try again');
+  return findOr404(id);
+}
+
+/** Hand an open incident to someone else. The escalation timer keeps running. */
+async function reassign(id, user, userId) {
+  const incident = await findOr404(id);
+  if (!incident.isOpen)
+    throw new AppError(409, 'INVALID_TRANSITION', 'Cannot reassign a resolved incident');
+  assertCanHandOff(incident, user, 'reassign');
+  const target = await User.findById(userId, 'name');
+  if (!target) throw new AppError(400, 'VALIDATION', 'That user does not exist');
+  if (incident.assignee?.equals(target._id))
+    throw new AppError(409, 'CONFLICT', `${target.name} already holds this incident`);
+
+  const updated = await Incident.findOneAndUpdate(
+    { _id: id, isOpen: true, assignee: incident.assignee ?? null },
+    { assignee: target._id },
+    { returnDocument: 'after' },
+  );
+  if (!updated)
+    throw new AppError(409, 'CONFLICT', 'The incident changed meanwhile; reload and try again');
+  await IncidentEvent.create({
+    incident: id,
+    type: 'assigned',
+    actor: user._id,
+    message: `Reassigned to ${target.name} by ${user.name}`,
+    at: clock.now(),
+  });
+  return updated;
+}
+
+module.exports = { list, get, acknowledge, resolve, addNote, escalateNow, reassign };

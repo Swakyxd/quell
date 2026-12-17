@@ -90,6 +90,18 @@ export const useAcknowledge = () =>
 export const useResolve = () =>
   useApiMutation((id) => api(`/incidents/${id}/resolve`, { method: 'POST' }), incidentKeys);
 
+export const useEscalate = () =>
+  useApiMutation((id) => api(`/incidents/${id}/escalate`, { method: 'POST' }), incidentKeys);
+
+export const useReassign = () =>
+  useApiMutation(
+    ({ id, userId }) => api(`/incidents/${id}/reassign`, { method: 'POST', body: { userId } }),
+    ({ id }) => incidentKeys(id),
+  );
+
+export const useUsers = () =>
+  useQuery({ queryKey: ['users'], queryFn: () => api('/users').then((r) => r.data) });
+
 export const useAddNote = () =>
   useApiMutation(
     ({ id, message }) => api(`/incidents/${id}/notes`, { method: 'POST', body: { message } }),

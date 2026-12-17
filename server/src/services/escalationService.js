@@ -1,3 +1,4 @@
+const AppError = require('../utils/AppError');
 const Incident = require('../models/Incident');
 const IncidentEvent = require('../models/IncidentEvent');
 const Service = require('../models/Service');
@@ -38,8 +39,12 @@ function nextEscalation(policy, step, now, assignee = null) {
   return { exhausted: true };
 }
 
-/** Escalate one due incident. Returns false if another worker (or an acknowledge) got there first. */
-async function escalateOne(incident, now) {
+/**
+ * Escalate one due incident. Returns false if another worker (or an acknowledge) got there first.
+ * With `by` (a user), it's a manual "escalate now": the deadline doesn't have to have passed, and
+ * an exhausted policy is an error rather than a silent stop.
+ */
+async function escalateOne(incident, now, { by } = {}) {
   const service = await Service.findById(incident.service).populate('escalationPolicy');
   const next = nextEscalation(
     service?.escalationPolicy,
@@ -47,6 +52,9 @@ async function escalateOne(incident, now) {
     now,
     incident.assignee,
   );
+
+  if (by && next.exhausted)
+    throw new AppError(409, 'NO_NEXT_STEP', 'There is nobody left on the escalation policy');
 
   const changes = next.exhausted
     ? { nextEscalationAt: null }
@@ -59,7 +67,7 @@ async function escalateOne(incident, now) {
       _id: incident._id,
       status: 'triggered',
       escalationStep: incident.escalationStep,
-      nextEscalationAt: { $lte: now },
+      ...(!by && { nextEscalationAt: { $lte: now } }),
     },
     changes,
   );
@@ -78,7 +86,10 @@ async function escalateOne(incident, now) {
       incident: incident._id,
       type: 'escalated',
       at: now,
-      message: `Not acknowledged in time; escalated to ${user?.name ?? 'unknown user'} (step ${next.step + 1})`,
+      actor: by?._id ?? null,
+      message: by
+        ? `Escalated by hand to ${user?.name ?? 'unknown user'} (step ${next.step + 1})`
+        : `Not acknowledged in time; escalated to ${user?.name ?? 'unknown user'} (step ${next.step + 1})`,
     });
   }
   return true;

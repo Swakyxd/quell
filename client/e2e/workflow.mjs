@@ -106,6 +106,18 @@ await step('3b incidents: "Assigned to me" filter', async () => {
   await page.getByLabel('Assigned to me').click();
   await page.waitForURL((u) => !u.search.includes('assignee'));
 });
+await step('3c incidents: search filters by title, kept in the URL', async () => {
+  await page.getByLabel('Search incidents').fill('latency');
+  await page.waitForURL(/q=latency/);
+  await page.waitForFunction(() => {
+    const titles = [...document.querySelectorAll('tbody tr td:nth-child(2)')].map(
+      (td) => td.textContent,
+    );
+    return titles.length > 0 && titles.every((t) => /latency/i.test(t));
+  });
+  await page.getByLabel('Search incidents').fill('');
+  await page.waitForURL((u) => !u.search.includes('q='));
+});
 await step('4a detail: open incident shows timeline, alerts, countdown', async () => {
   await page.locator('tbody tr a').first().click();
   await page.waitForURL(/\/incidents\/[a-f0-9]{24}$/);
@@ -122,6 +134,17 @@ await step('4b detail: add a note appears on the timeline', async () => {
   await page.getByPlaceholder(/Add a note/).fill('E2E: restarted the payment worker');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expectText('E2E: restarted the payment worker');
+});
+await step('4c escalate now: hands it to the next person, logged on the timeline', async () => {
+  await page.getByRole('button', { name: 'Escalate now' }).click();
+  await expectText('Escalated to the next person');
+  await expectText('Escalated by hand to');
+});
+await step('4d reassign: hand the incident to someone else', async () => {
+  await page.getByLabel('Hand to').selectOption({ label: 'Grace Thomas' });
+  await page.getByRole('button', { name: 'Reassign', exact: true }).click();
+  await expectText('Reassigned to Grace Thomas');
+  await expectText('Reassigned to Grace Thomas by Admin');
 });
 await step('5a acknowledge: toast, status changes, button gone', async () => {
   await page.getByRole('button', { name: 'Acknowledge' }).click();

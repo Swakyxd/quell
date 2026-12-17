@@ -1,11 +1,19 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { useAcknowledge, useAddNote, useIncident, useResolve } from '../api/hooks';
+import {
+  useAcknowledge,
+  useAddNote,
+  useEscalate,
+  useIncident,
+  useReassign,
+  useResolve,
+  useUsers,
+} from '../api/hooks';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { SEVERITY_EDGE, SeverityBadge, StatusBadge } from '../components/Badges';
 import { ErrorState, Loading } from '../components/States';
-import { Button, Card, inputClass } from '../components/ui';
+import { Button, Card, inputClass, selectClass } from '../components/ui';
 import { formatDateTime, timeAgo } from '../utils/format';
 import Countdown from '../components/Countdown';
 
@@ -116,6 +124,56 @@ function EscalationLadder({ incident }) {
   );
 }
 
+/** "Hand to [person] [Reassign]": for whoever holds the incident, or an admin. */
+function Reassign({ incident, toast }) {
+  const users = useUsers();
+  const reassign = useReassign();
+  const [userId, setUserId] = useState('');
+  const others = (users.data ?? []).filter((u) => u._id !== incident.assignee?._id);
+
+  const submit = (e) => {
+    e.preventDefault();
+    if (!userId) return;
+    reassign.mutate(
+      { id: incident._id, userId },
+      {
+        onSuccess: () => {
+          toast(`Reassigned to ${others.find((u) => u._id === userId)?.name}`);
+          setUserId('');
+        },
+        onError: (err) => toast(err.message, 'error'),
+      },
+    );
+  };
+
+  return (
+    <form
+      onSubmit={submit}
+      className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-4"
+    >
+      <label htmlFor="reassign" className="text-sm text-slate-600">
+        Hand to
+      </label>
+      <select
+        id="reassign"
+        className={`${selectClass} min-w-0 flex-1 sm:flex-none`}
+        value={userId}
+        onChange={(e) => setUserId(e.target.value)}
+      >
+        <option value="">Choose a person</option>
+        {others.map((u) => (
+          <option key={u._id} value={u._id}>
+            {u.name}
+          </option>
+        ))}
+      </select>
+      <Button type="submit" variant="secondary" disabled={!userId || reassign.isPending}>
+        {reassign.isPending ? 'Reassigning…' : 'Reassign'}
+      </Button>
+    </form>
+  );
+}
+
 export default function IncidentDetail() {
   const { id } = useParams();
   const { user, isAdmin } = useAuth();
@@ -123,6 +181,7 @@ export default function IncidentDetail() {
   const { data, isLoading, error, refetch } = useIncident(id);
   const ack = useAcknowledge();
   const resolve = useResolve();
+  const escalate = useEscalate();
   const addNote = useAddNote();
   const [note, setNote] = useState('');
 
@@ -135,7 +194,8 @@ export default function IncidentDetail() {
     incident.status === 'triggered' &&
     (!incident.assignee || incident.assignee._id === user._id || isAdmin);
   const canResolve = incident.status !== 'resolved';
-  const busy = ack.isPending || resolve.isPending;
+  const canHandOff = incident.isOpen && (incident.assignee?._id === user._id || isAdmin);
+  const busy = ack.isPending || resolve.isPending || escalate.isPending;
 
   const run = (mutation, message) =>
     mutation.mutate(id, {
@@ -182,6 +242,15 @@ export default function IncidentDetail() {
               {ack.isPending ? 'Acknowledging…' : 'Acknowledge'}
             </Button>
           )}
+          {incident.status === 'triggered' && canHandOff && (
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => run(escalate, 'Escalated to the next person')}
+            >
+              {escalate.isPending ? 'Escalating…' : 'Escalate now'}
+            </Button>
+          )}
           {canResolve && (
             <Button
               variant="success"
@@ -202,6 +271,11 @@ export default function IncidentDetail() {
       <div className="grid gap-4 lg:grid-cols-4">
         <div className="min-w-0 lg:col-span-3">
           <EscalationLadder incident={incident} />
+          {canHandOff && (
+            <div className="-mt-px rounded-sm bg-white px-5 pb-5 ring-1 ring-slate-300">
+              <Reassign incident={incident} toast={toast} />
+            </div>
+          )}
         </div>
         <Card>
           <p className="text-sm text-slate-500">

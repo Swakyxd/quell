@@ -10,6 +10,8 @@ router.get('/:id', ctrl.get);
 router.post('/:id/acknowledge', ctrl.acknowledge);
 router.post('/:id/resolve', ctrl.resolve);
 router.post('/:id/notes', validate(schemas.note), ctrl.addNote);
+router.post('/:id/escalate', ctrl.escalate);
+router.post('/:id/reassign', validate(schemas.reassign), ctrl.reassign);
 router.get('/:id/postmortem', ctrl.getPostmortem);
 router.put('/:id/postmortem', validate(schemas.postmortem), ctrl.updatePostmortem);
 

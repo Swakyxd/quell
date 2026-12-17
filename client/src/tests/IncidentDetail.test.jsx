@@ -24,6 +24,9 @@ vi.mock('../api/hooks', () => ({
   useAcknowledge: () => ({ mutate: ackMutate, isPending: state.ackPending }),
   useResolve: noop,
   useAddNote: noop,
+  useEscalate: noop,
+  useReassign: noop,
+  useUsers: () => ({ data: [] }),
 }));
 
 const alice = { _id: 'u-alice', name: 'Alice', role: 'responder' };
