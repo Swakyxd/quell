@@ -105,6 +105,11 @@ describe('notes, detail and errors', () => {
     assert.equal(alerts.length, 2);
     assert.equal(inc.service.name, 'payments-api');
     assert.equal(inc.assignee.name, 'Assignee');
+    // the escalation ladder on the detail page needs the policy's steps with names
+    assert.deepEqual(
+      inc.service.escalationPolicy.steps.map((st) => [st.user.name, st.waitMinutes]),
+      [['Assignee', 5]],
+    );
   });
 
   it('404 for an unknown id, 400 for a malformed one, 401 without a token', async () => {

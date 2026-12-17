@@ -1,1 +1,67 @@
+@import '@fontsource/atkinson-hyperlegible-next/400.css';
+@import '@fontsource/atkinson-hyperlegible-next/500.css';
+@import '@fontsource/atkinson-hyperlegible-next/600.css';
+@import '@fontsource/atkinson-hyperlegible-next/700.css';
 @import 'tailwindcss';
+
+/*
+ * Quell palette. Severity is the only saturated colour; everything else is a cool ink scale,
+ * so red always means "something is on fire". The existing utility names (slate, indigo, red,
+ * orange, amber, yellow, emerald) are re-pointed here instead of renamed in every component.
+ */
+@theme {
+  --font-sans: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
+
+  /* ink scale: ground #EEF1F4, rule #C9D1DA, ink #1C2733 */
+  --color-slate-50: #eef1f4;
+  --color-slate-100: #e3e8ed;
+  --color-slate-200: #d3dae1;
+  --color-slate-300: #c9d1da;
+  --color-slate-400: #8c99a8;
+  --color-slate-500: #5e6b7a;
+  --color-slate-600: #475463;
+  --color-slate-700: #36424f;
+  --color-slate-800: #27323e;
+  --color-slate-900: #1c2733;
+  --color-slate-950: #121a23;
+
+  /* primary actions are ink, not a brand hue */
+  --color-indigo-50: #e3e8ed;
+  --color-indigo-500: #36424f;
+  --color-indigo-600: #1c2733;
+  --color-indigo-700: #121a23;
+
+  /* critical #C8102E */
+  --color-red-50: #fbeaec;
+  --color-red-200: #f1b8c0;
+  --color-red-500: #d62a45;
+  --color-red-600: #c8102e;
+  --color-red-700: #a30d25;
+  --color-red-800: #7e0a1d;
+
+  /* warn #B86E00 (high) and a lighter ochre (medium) */
+  --color-orange-500: #b86e00;
+  --color-orange-600: #9a5c00;
+  --color-amber-50: #fbf2e3;
+  --color-amber-500: #b86e00;
+  --color-amber-600: #9a5c00;
+  --color-amber-800: #6b4000;
+  --color-yellow-400: #e0b23a;
+  --color-yellow-950: #3d2a00;
+
+  /* calm #1F7A5A: acknowledged / resolved */
+  --color-emerald-50: #e6f2ec;
+  --color-emerald-500: #2a8c69;
+  --color-emerald-600: #1f7a5a;
+  --color-emerald-700: #17604a;
+}
+
+/* Countdowns and timestamps tick without jittering. */
+body {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-slate-900);
+  outline-offset: 2px;
+}

@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router';
 import { useAcknowledge, useAddNote, useIncident, useResolve } from '../api/hooks';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { SeverityBadge, StatusBadge } from '../components/Badges';
+import { SEVERITY_EDGE, SeverityBadge, StatusBadge } from '../components/Badges';
 import { ErrorState, Loading } from '../components/States';
 import { Button, Card, inputClass } from '../components/ui';
 import { formatDateTime, timeAgo } from '../utils/format';
@@ -40,6 +40,95 @@ function Countdown({ to }) {
     <span className="font-medium tabular-nums text-orange-600">
       Escalates in {Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')}
     </span>
+  );
+}
+
+/**
+ * The service's escalation policy as a track of people: who holds the incident now, who it moves
+ * to next, and when. Mirrors the worker's rule: steps held by the current assignee are skipped.
+ */
+function EscalationLadder({ incident }) {
+  const steps = incident.service?.escalationPolicy?.steps ?? [];
+  const holder = incident.assignee;
+  const same = (user) => user && holder && String(user._id) === String(holder._id);
+
+  let next = -1;
+  if (incident.nextEscalationAt && steps.length) {
+    const total = steps.length * ((incident.service.escalationPolicy.repeatCount ?? 0) + 1);
+    for (let n = incident.escalationStep + 1; n < total; n++) {
+      if (!same(steps[n % steps.length].user)) {
+        next = n % steps.length;
+        break;
+      }
+    }
+  }
+  const holderOnLadder = steps.some((st) => same(st.user));
+
+  return (
+    <section className="rounded-sm bg-white p-5 ring-1 ring-slate-300">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-semibold">Escalation</h2>
+        <p className="text-sm">
+          {incident.nextEscalationAt ? (
+            <Countdown to={incident.nextEscalationAt} />
+          ) : (
+            <span className="text-slate-500">Not scheduled</span>
+          )}
+        </p>
+      </div>
+
+      {!holder && <p className="mt-3 font-medium text-amber-600">Unassigned</p>}
+      {steps.length === 0 ? (
+        <p className="mt-3 text-sm text-slate-500">
+          {holder && <span className="font-medium text-slate-900">{holder.name}</span>} This service
+          has no escalation policy.
+        </p>
+      ) : (
+        <ol className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-3">
+          {holder && !holderOnLadder && (
+            <>
+              <li className="rounded-sm bg-slate-900 px-3 py-2 text-white">
+                <span className="block font-semibold">{holder.name}</span>
+                <span className="block text-xs text-slate-300">On shift, holding</span>
+              </li>
+              <li aria-hidden className="h-px w-6 bg-slate-400" />
+            </>
+          )}
+          {steps.map((st, i) => {
+            const holding = same(st.user);
+            const isNext = i === next;
+            return (
+              <li key={i} className="flex items-center gap-2">
+                {i > 0 && (
+                  <span
+                    aria-hidden
+                    className={`h-px w-6 ${isNext ? 'border-t-2 border-dashed border-red-600 bg-transparent' : 'bg-slate-400'}`}
+                  />
+                )}
+                <span
+                  className={`rounded-sm px-3 py-2 ${
+                    holding
+                      ? 'bg-slate-900 text-white'
+                      : isNext
+                        ? 'bg-white ring-2 ring-red-600'
+                        : 'bg-white ring-1 ring-slate-300'
+                  }`}
+                >
+                  <span className="block font-semibold">
+                    {i + 1}. {st.user?.name ?? 'Unknown user'}
+                  </span>
+                  <span
+                    className={`block text-xs ${holding ? 'text-slate-300' : 'text-slate-500'}`}
+                  >
+                    {holding ? 'Holding' : isNext ? 'Next' : `${st.waitMinutes} min wait`}
+                  </span>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </section>
   );
 }
 
@@ -86,7 +175,7 @@ export default function IncidentDetail() {
       </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+        <div className={`border-l-4 pl-4 ${SEVERITY_EDGE[incident.severity]}`}>
           <div className="flex items-center gap-2">
             <SeverityBadge severity={incident.severity} />
             <StatusBadge status={incident.status} />
@@ -126,25 +215,12 @@ export default function IncidentDetail() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-4">
+        <div className="min-w-0 lg:col-span-3">
+          <EscalationLadder incident={incident} />
+        </div>
         <Card>
-          <p className="text-xs uppercase tracking-wide text-slate-500">Assignee</p>
-          <p className="mt-1 font-medium">
-            {incident.assignee?.name ?? <span className="text-amber-600">Unassigned</span>}
-          </p>
-        </Card>
-        <Card>
-          <p className="text-xs uppercase tracking-wide text-slate-500">Escalation</p>
-          <p className="mt-1 text-sm">
-            {incident.nextEscalationAt ? (
-              <Countdown to={incident.nextEscalationAt} />
-            ) : (
-              <span className="text-slate-500">Not scheduled</span>
-            )}
-          </p>
-        </Card>
-        <Card>
-          <p className="text-xs uppercase tracking-wide text-slate-500">
+          <p className="text-sm text-slate-500">
             {incident.resolvedAt
               ? 'Resolved'
               : incident.acknowledgedAt

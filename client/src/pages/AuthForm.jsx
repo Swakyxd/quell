@@ -61,7 +61,7 @@ export default function AuthForm({ mode }) {
         <form
           onSubmit={onSubmit}
           noValidate
-          className="space-y-4 rounded-xl bg-white p-6 shadow-xl"
+          className="space-y-4 rounded-md bg-white p-6 shadow-xl"
         >
           <h2 className="text-lg font-semibold">
             {isRegister ? 'Create a responder account' : 'Sign in'}

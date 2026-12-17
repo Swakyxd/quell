@@ -11,7 +11,7 @@ export default function Layout() {
       <header className="bg-slate-900">
         <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
           <span className="mr-4 flex items-center gap-2 text-lg font-bold text-white">
-            <span className="h-3 w-3 rounded-full bg-indigo-500" /> Quell
+            <span aria-hidden className="h-3 w-3 rounded-full bg-red-500" /> Quell
           </span>
           <NavLink to="/" end className={link}>
             Dashboard

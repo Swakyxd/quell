@@ -27,7 +27,7 @@ function NewKeyModal({ apiKey, onClose }) {
       role="dialog"
       aria-modal="true"
     >
-      <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+      <div className="w-full max-w-lg rounded-md bg-white p-6 shadow-xl">
         <h2 className="text-lg font-semibold">Copy your API key now</h2>
         <p className="mt-1 text-sm text-slate-600">
           It is shown <strong>only once</strong>. Quell stores just a SHA-256 hash, so it can't show

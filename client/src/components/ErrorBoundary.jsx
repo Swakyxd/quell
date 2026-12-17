@@ -15,7 +15,7 @@ export default class ErrorBoundary extends Component {
   render() {
     if (!this.state.error) return this.props.children;
     return (
-      <div className="mx-auto mt-24 max-w-md rounded-lg border border-red-200 bg-white p-8 text-center shadow-sm">
+      <div className="mx-auto mt-24 max-w-md rounded-sm border border-red-200 bg-white p-8 text-center">
         <h1 className="text-lg font-semibold">Something broke on this page</h1>
         <p className="mt-2 text-sm text-slate-600">{this.state.error.message}</p>
         <button

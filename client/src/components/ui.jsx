@@ -8,7 +8,7 @@ export const Button = ({ variant = 'primary', className = '', ...props }) => {
   };
   return (
     <button
-      className={`rounded-md px-3.5 py-2 text-sm font-semibold shadow-sm disabled:cursor-not-allowed disabled:opacity-50 ${styles[variant]} ${className}`}
+      className={`rounded-md px-3.5 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${styles[variant]} ${className}`}
       {...props}
     />
   );
@@ -29,9 +29,7 @@ export const inputClass =
   'block w-full rounded-md border-0 px-3 py-2 text-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-indigo-600 outline-none';
 
 export const Card = ({ title, action, children, className = '' }) => (
-  <section
-    className={`min-w-0 rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200 ${className}`}
-  >
+  <section className={`min-w-0 rounded-sm bg-white p-5 ring-1 ring-slate-300 ${className}`}>
     {(title || action) && (
       <div className="mb-4 flex items-center justify-between">
         <h2 className="font-semibold text-slate-900">{title}</h2>

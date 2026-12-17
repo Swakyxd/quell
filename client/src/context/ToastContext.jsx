@@ -22,7 +22,7 @@ export function ToastProvider({ children }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`rounded-lg px-4 py-3 text-sm font-medium text-white shadow-lg ${
+            className={`rounded-md px-4 py-3 text-sm font-medium text-white shadow-lg ${
               t.type === 'error' ? 'bg-red-600' : 'bg-slate-900'
             }`}
           >

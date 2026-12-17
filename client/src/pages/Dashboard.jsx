@@ -1,12 +1,12 @@
 import { Link } from 'react-router';
 import { useIncidents, useMetrics, useOncall, useServices } from '../api/hooks';
 import { Card } from '../components/ui';
-import { SeverityBadge, StatusBadge } from '../components/Badges';
+import { SEVERITY_EDGE, SeverityBadge, StatusBadge } from '../components/Badges';
 import { Empty, ErrorState, Loading } from '../components/States';
 import { formatMinutes, timeAgo } from '../utils/format';
 
 const Stat = ({ label, value, hint }) => (
-  <div className="rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200">
+  <div className="rounded-sm bg-white p-5 ring-1 ring-slate-300">
     <p className="text-sm text-slate-500">{label}</p>
     <p className="mt-1 text-3xl font-semibold tracking-tight">{value}</p>
     {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
@@ -87,7 +87,7 @@ export default function Dashboard() {
                 <li key={i._id}>
                   <Link
                     to={`/incidents/${i._id}`}
-                    className="flex items-center gap-3 py-3 hover:bg-slate-50"
+                    className={`flex items-center gap-3 border-l-4 py-3 pl-3 hover:bg-slate-50 ${SEVERITY_EDGE[i.severity]}`}
                   >
                     <SeverityBadge severity={i.severity} />
                     <span className="min-w-0 flex-1 truncate text-sm font-medium">{i.title}</span>

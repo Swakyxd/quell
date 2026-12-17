@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router';
 import { useIncidents, useServices } from '../api/hooks';
-import { SeverityBadge, StatusBadge } from '../components/Badges';
+import { SEVERITY_EDGE, SeverityBadge, StatusBadge } from '../components/Badges';
 import { Empty, ErrorState, Loading } from '../components/States';
 import { Button, selectClass } from '../components/ui';
 import { timeAgo } from '../utils/format';
@@ -90,10 +90,10 @@ export default function Incidents() {
         <>
           {/* While a new filter loads, the previous results stay visible but dimmed, so they are never mistaken for the filtered list. */}
           <div
-            className={`overflow-x-auto rounded-lg bg-white shadow-sm ring-1 ring-slate-200 transition-opacity ${isPlaceholderData ? 'opacity-40' : ''}`}
+            className={`overflow-x-auto rounded-sm bg-white ring-1 ring-slate-300 transition-opacity ${isPlaceholderData ? 'opacity-40' : ''}`}
           >
             <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <thead className="bg-slate-50 text-left text-xs font-semibold text-slate-500">
                 <tr>
                   <th className="px-4 py-3">Severity</th>
                   <th className="px-4 py-3">Incident</th>
@@ -107,7 +107,7 @@ export default function Incidents() {
               <tbody className="divide-y divide-slate-100">
                 {data.data.map((i) => (
                   <tr key={i._id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3">
+                    <td className={`border-l-4 px-4 py-3 ${SEVERITY_EDGE[i.severity]}`}>
                       <SeverityBadge severity={i.severity} />
                     </td>
                     <td className="px-4 py-3 font-medium">

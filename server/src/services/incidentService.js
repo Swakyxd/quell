@@ -13,6 +13,20 @@ const POPULATE = [
   { path: 'resolvedBy', select: 'name' },
 ];
 
+// The detail page also shows the service's escalation ladder, with each step's person by name.
+const DETAIL_POPULATE = [
+  {
+    path: 'service',
+    select: 'name escalationPolicy',
+    populate: {
+      path: 'escalationPolicy',
+      select: 'name steps repeatCount',
+      populate: { path: 'steps.user', select: 'name' },
+    },
+  },
+  ...POPULATE.slice(1),
+];
+
 async function findOr404(id) {
   const incident = await Incident.findById(id);
   if (!incident) throw new AppError(404, 'NOT_FOUND', 'Incident not found');
@@ -41,7 +55,7 @@ async function list({ status, service, severity, assignee, page, limit }, user) 
 
 /** One incident with its full timeline and its 50 most recent alerts. */
 async function get(id) {
-  const incident = await Incident.findById(id).populate(POPULATE);
+  const incident = await Incident.findById(id).populate(DETAIL_POPULATE);
   if (!incident) throw new AppError(404, 'NOT_FOUND', 'Incident not found');
   const [timeline, alerts] = await Promise.all([
     IncidentEvent.find({ incident: id }).sort({ at: 1, _id: 1 }).populate('actor', 'name'),

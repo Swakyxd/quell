@@ -7,7 +7,7 @@ export const Loading = ({ label = 'Loading…' }) => (
 );
 
 export const ErrorState = ({ error, onRetry }) => (
-  <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-center">
+  <div className="rounded-sm border border-red-200 bg-red-50 p-6 text-center">
     <p className="text-sm font-medium text-red-800">{error?.message || 'Something went wrong'}</p>
     {onRetry && (
       <button onClick={onRetry} className="mt-3 text-sm font-medium text-red-700 underline">
@@ -18,7 +18,7 @@ export const ErrorState = ({ error, onRetry }) => (
 );
 
 export const Empty = ({ title, children }) => (
-  <div className="rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center">
+  <div className="rounded-sm border border-dashed border-slate-300 bg-white p-10 text-center">
     <p className="font-medium text-slate-700">{title}</p>
     {children && <div className="mt-1 text-sm text-slate-500">{children}</div>}
   </div>
