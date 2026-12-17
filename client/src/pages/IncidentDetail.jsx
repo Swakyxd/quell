@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useAcknowledge, useAddNote, useIncident, useResolve } from '../api/hooks';
 import { useAuth } from '../context/AuthContext';
@@ -7,6 +7,7 @@ import { SEVERITY_EDGE, SeverityBadge, StatusBadge } from '../components/Badges'
 import { ErrorState, Loading } from '../components/States';
 import { Button, Card, inputClass } from '../components/ui';
 import { formatDateTime, timeAgo } from '../utils/format';
+import Countdown from '../components/Countdown';
 
 const EVENT_LABEL = {
   triggered: 'Incident triggered',
@@ -25,23 +26,6 @@ const EVENT_DOT = {
   resolved: 'bg-emerald-500',
   note: 'bg-indigo-500',
 };
-
-/** Live "escalates in 3:42" countdown, ticking every second. */
-function Countdown({ to }) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  const ms = new Date(to) - now;
-  if (ms <= 0) return <span className="font-medium text-orange-600">Escalating now…</span>;
-  const s = Math.floor(ms / 1000);
-  return (
-    <span className="font-medium tabular-nums text-orange-600">
-      Escalates in {Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')}
-    </span>
-  );
-}
 
 /**
  * The service's escalation policy as a track of people: who holds the incident now, who it moves
