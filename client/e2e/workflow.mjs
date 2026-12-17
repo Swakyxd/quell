@@ -53,6 +53,14 @@ const shot = (n) => page.screenshot({ path: `${SHOTS}${n}.png`, fullPage: true }
 const expectText = (t, timeout = 8000) =>
   page.getByText(t, { exact: false }).first().waitFor({ timeout });
 
+// Send a burst of alerts so a freshly seeded database has open incidents to work with.
+const simulate = () =>
+  execSync('npm run simulate', {
+    cwd: new URL('../../server/', import.meta.url).pathname,
+    stdio: 'ignore',
+  });
+simulate();
+
 await step('1a login: empty submit shows field errors', async () => {
   await page.goto(`${BASE}/login`);
   await page.getByRole('button', { name: 'Sign in' }).click();
@@ -207,10 +215,7 @@ await step('9 simulator burst appears on the incidents page via polling', async 
   await page.goto(`${BASE}/incidents`);
   await page.locator('tbody tr').first().waitFor();
   const before = await page.getByText(/· \d+ incidents/).textContent();
-  execSync('npm run simulate', {
-    cwd: new URL('../../server/', import.meta.url).pathname,
-    stdio: 'ignore',
-  });
+  simulate();
   await page.waitForFunction(
     (b) =>
       [...document.querySelectorAll('span')].some(

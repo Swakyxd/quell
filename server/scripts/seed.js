@@ -26,6 +26,11 @@ async function seed() {
   await mongoose.connect(env.MONGODB_URI);
   console.log(`Wiping database "${mongoose.connection.name}"...`);
   await mongoose.connection.dropDatabase();
+  // dropDatabase also drops every index, including the unique partial index that makes alert
+  // dedup race-safe (bug #12). Load every model so syncIndexes rebuilds all of them, not just
+  // the ones this script uses.
+  for (const f of require('fs').readdirSync(`${__dirname}/../src/models`))
+    require(`../src/models/${f}`);
   await mongoose.connection.syncIndexes();
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);

@@ -5,4 +5,4 @@ dist/
 .DS_Store
 .claude/
 .demo-keys.json
-e2e/shots/
+client/e2e/shots/
