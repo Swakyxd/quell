@@ -1,3 +1,4 @@
+import Logo from './Logo';
 import { NavLink, Outlet } from 'react-router';
 import { useAuth } from '../context/AuthContext';
 
@@ -10,8 +11,8 @@ export default function Layout() {
     <div className="min-h-screen">
       <header className="bg-slate-900">
         <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
-          <span className="mr-4 flex items-center gap-2 text-lg font-bold text-white">
-            <span aria-hidden className="h-3 w-3 rounded-full bg-red-500" /> Quell
+          <span className="mr-4">
+            <Logo />
           </span>
           <NavLink to="/" end className={link}>
             Dashboard

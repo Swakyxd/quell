@@ -29,13 +29,15 @@ Quell sits between the monitoring tools and the team:
 | **Dashboard** | Leads with the week in one line, e.g. "50 alerts became 3 incidents", drawn as one tick per alert funnelling into one block per incident. Below that: MTTA, MTTR, open incidents and % of alerts collapsed; two charts for the last 7 days (incidents per day by severity, and mean time to acknowledge per day, in the viewer's own time zone, drawn without a chart library); a triage list of open incidents, each showing who holds it and a live escalation countdown; and who is on call now. |
 | **Post-mortems** | Drafted automatically on resolve (summary, impact window, timeline). Root cause, impact and action items can be edited. |
 | **Services and API keys** (admin) | Create services and generate API keys. A key is shown **once**, and only its SHA-256 hash is stored. Keys can be revoked. |
-| **Accounts** | Register and log in with JWT. There are two roles: `admin` (configuration) and `responder`. Registering always creates a responder. |
+| **Accounts** | Register and log in with JWT. There are two roles: `admin` (configuration) and `responder`. Registering always creates a responder. The sign-in page lists the demo accounts; picking one fills in the email only, so the password never appears in the app or the repo. |
 
 | Incidents | Incident detail |
 | --- | --- |
 | ![Incidents](docs/screenshots/app-incidents.png) | ![Incident detail](docs/screenshots/app-incident-detail.png) |
 | **Post-mortem** | **API key, shown once** |
 | ![Post-mortem](docs/screenshots/app-postmortem.png) | ![API key](docs/screenshots/app-api-key.png) |
+| **Sign in, with the demo account picker** | |
+| ![Sign in](docs/screenshots/app-login.png) | |
 
 ## Technologies
 
@@ -150,7 +152,7 @@ Leave an incident unacknowledged for 5 minutes and it escalates to the next pers
 | Suite | Command | What it covers |
 | --- | --- | --- |
 | API (87 tests) | `cd server && npm test` | Auth, validation and error shapes, dedup (including 20 parallel alerts → 1 incident), state machine and concurrent resolves, escalation (timing, repeats, exhaustion, double-worker and stale-worker races, never re-paging the assignee), metrics against hand-calculated values, post-mortems, API key hashing and revocation, rate limits, model validators. Runs on an in-memory MongoDB replica set with a frozen clock. |
-| UI (15 tests) | `cd client && npm test` | Login form validation and API errors, Acknowledge permissions, post-mortem editor reset between incidents, keeping data visible when a background refresh fails, the request layer (auth header, 401 → logout, network errors never log out). |
+| UI (16 tests) | `cd client && npm test` | Login form validation and API errors, Acknowledge permissions, post-mortem editor reset between incidents, keeping data visible when a background refresh fails, the request layer (auth header, 401 → logout, network errors never log out). |
 | End-to-end (20 steps) | `cd client && E2E_PASSWORD=<SEED_PASSWORD> npm run e2e` | The whole workflow in a real Chrome against running servers: login, filters, notes, acknowledge, resolve, post-mortem, create, use and revoke an API key, responder permissions, live polling, 404, phone width. Needs both servers running. It changes data, so re-seed afterwards. |
 | Lint | `npm run lint` in each folder | ESLint and Prettier |
 

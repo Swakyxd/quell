@@ -51,4 +51,13 @@ describe('Login form', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByText('Email or password is incorrect')).toBeTruthy();
   });
+
+  it('a demo account fills in only the email and moves focus to the password', async () => {
+    renderLogin();
+    await userEvent.click(screen.getByRole('button', { name: /Alice Rao/ }));
+    expect(screen.getByLabelText('Email').value).toBe('alice@quell.dev');
+    expect(screen.getByLabelText('Password').value).toBe('');
+    expect(document.activeElement).toBe(screen.getByLabelText('Password'));
+    expect(login).not.toHaveBeenCalled();
+  });
 });
