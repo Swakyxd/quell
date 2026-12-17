@@ -159,7 +159,7 @@ GitHub Actions runs lint, the API tests, the UI tests and the production build o
 
 ## AI development experience: Code0
 
-I used the **Code0** VS Code extension throughout development. Code0 generated code, wrote tests, hunted bugs and reviewed the project. I treated everything it produced as a draft: I checked it against the spec, ran it against tests, and in several cases broke the code on purpose to check that Code0's tests actually catch problems. The full log, with prompts, screenshots, what I changed and how I verified it, is in **[docs/code0-log.md](docs/code0-log.md)**.
+I used the **Code0** VS Code extension throughout development. Code0 generated code, wrote tests, hunted bugs and reviewed the project. I treated everything it produced as a draft: I checked it against the spec, ran it against tests, and in several cases broke the code on purpose to check that Code0's tests actually catch problems. The full log, with prompts, screenshots, what I changed and how I verified it, is in **[docs/code0-log.md](docs/code0-log.md)**. The complete Code0 conversations, exported from its session history, are in [docs/code0-transcripts/](docs/code0-transcripts/).
 
 | # | Task | Code0 feature | What I verified / changed | Outcome |
 | --- | --- | --- | --- | --- |
