@@ -7,6 +7,9 @@ import { ToastProvider } from './context/ToastContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import App from './App';
 import './index.css';
+import { applyStoredTheme } from './components/ThemeToggle';
+
+applyStoredTheme(); // before the first paint, so dark-mode users don't see a white flash
 
 const queryClient = new QueryClient({
   defaultOptions: {

@@ -23,7 +23,7 @@ function NewKeyModal({ apiKey, onClose }) {
     );
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/60 px-4"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/60 px-4 dark:bg-black/70"
       role="dialog"
       aria-modal="true"
     >

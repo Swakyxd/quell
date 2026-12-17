@@ -56,6 +56,87 @@
   --color-emerald-700: #17604a;
 }
 
+/*
+ * Dark mode: the same utility names, re-pointed again. The ink scale is flipped (slate-900 text
+ * becomes light, bg-white cards become dark), severity tints get dark grounds and lighter text.
+ * The header and the sign-in brand panel are already dark, so `.keep-ink` gives them back the
+ * light-mode values and they render unchanged.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark {
+  color-scheme: dark;
+  --color-white: #18212b;
+  --color-slate-50: #0f151c;
+  --color-slate-100: #1d2732;
+  --color-slate-200: #2a3542;
+  --color-slate-300: #3a4654;
+  --color-slate-400: #6b7888;
+  --color-slate-500: #93a0ae;
+  --color-slate-600: #aab5c1;
+  --color-slate-700: #c4cdd6;
+  --color-slate-800: #d9e0e6;
+  --color-slate-900: #e8edf1;
+  --color-slate-950: #f4f7f9;
+  --color-indigo-50: #1d2732;
+  --color-indigo-500: #c4cdd6;
+  --color-indigo-600: #e8edf1;
+  --color-indigo-700: #f4f7f9;
+  --color-red-50: #3a1219;
+  --color-red-200: #6b2230;
+  --color-red-500: #ec5a70;
+  --color-red-600: #e5394f;
+  --color-red-700: #f08a9a;
+  --color-red-800: #f5a8b4;
+  --color-orange-500: #d99a2b;
+  --color-orange-600: #e3a83f;
+  --color-amber-50: #2e2208;
+  --color-amber-500: #d99a2b;
+  --color-amber-600: #e3a83f;
+  --color-amber-800: #efc06a;
+  --color-emerald-50: #10291f;
+  --color-emerald-500: #3aa57c;
+  --color-emerald-600: #3aa57c;
+  --color-emerald-700: #6fd0a8;
+}
+
+.dark .keep-ink {
+  --color-slate-50: #eef1f4;
+  --color-slate-100: #e3e8ed;
+  --color-slate-200: #d3dae1;
+  --color-slate-300: #c9d1da;
+  --color-slate-400: #8c99a8;
+  --color-slate-500: #5e6b7a;
+  --color-slate-600: #475463;
+  --color-slate-700: #36424f;
+  --color-slate-800: #27323e;
+  --color-slate-900: #1c2733;
+  --color-slate-950: #121a23;
+  --color-indigo-50: #e3e8ed;
+  --color-indigo-500: #36424f;
+  --color-indigo-600: #1c2733;
+  --color-indigo-700: #121a23;
+  --color-red-50: #fbeaec;
+  --color-red-200: #f1b8c0;
+  --color-red-500: #d62a45;
+  --color-red-600: #c8102e;
+  --color-red-700: #a30d25;
+  --color-red-800: #7e0a1d;
+  --color-orange-500: #b86e00;
+  --color-orange-600: #9a5c00;
+  --color-amber-50: #fbf2e3;
+  --color-amber-500: #b86e00;
+  --color-amber-600: #9a5c00;
+  --color-amber-800: #6b4000;
+  --color-yellow-400: #e0b23a;
+  --color-yellow-950: #3d2a00;
+  --color-emerald-50: #e6f2ec;
+  --color-emerald-500: #2a8c69;
+  --color-emerald-600: #1f7a5a;
+  --color-emerald-700: #17604a;
+  --color-white: #fff;
+}
+
 /* Countdowns and timestamps tick without jittering. */
 body {
   font-variant-numeric: tabular-nums;

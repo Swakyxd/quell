@@ -1,4 +1,5 @@
 import Logo from './Logo';
+import ThemeToggle from './ThemeToggle';
 import { NavLink, Outlet } from 'react-router';
 import { useAuth } from '../context/AuthContext';
 
@@ -9,7 +10,7 @@ export default function Layout() {
   const { user, isAdmin, logout } = useAuth();
   return (
     <div className="min-h-screen">
-      <header className="bg-slate-900">
+      <header className="keep-ink bg-slate-900">
         <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
           <span className="mr-4">
             <Logo />
@@ -29,6 +30,7 @@ export default function Layout() {
             <span>
               {user.name} <span className="text-slate-500">· {user.role}</span>
             </span>
+            <ThemeToggle />
             <button
               onClick={logout}
               className="rounded-md border border-slate-700 px-3 py-1.5 hover:bg-slate-800"

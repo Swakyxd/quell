@@ -21,7 +21,7 @@ const BLOCKS = ['bg-red-600', 'bg-orange-500', 'bg-yellow-400'];
 
 function BrandPanel() {
   return (
-    <section className="flex flex-col justify-between gap-8 bg-slate-900 px-6 py-8 text-white sm:px-12 lg:w-[46%] lg:py-12">
+    <section className="keep-ink flex flex-col justify-between gap-8 bg-slate-900 px-6 py-8 text-white sm:px-12 lg:w-[46%] lg:py-12">
       <Logo className="text-xl text-white" />
       <div className="max-w-md lg:my-auto">
         <h1 className="text-3xl font-bold leading-tight sm:text-5xl">
